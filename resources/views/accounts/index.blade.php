@@ -17,7 +17,7 @@
                         <div class="row">
                             <div class="col">
                                 <template x-if="'ungrouped' === data.title">
-                                    <h3 class="card-title" x-text="i18next.t('firefly.default_group_title_name')"></h3>
+                                    <h3 class="card-title">{{ trans('firefly.default_group_title_name') }}</h3>
                                 </template>
                                 <template x-if="'ungrouped' !== data.title">
                                     <h3 class="card-title" x-text="data.title"></h3>
@@ -63,6 +63,9 @@
                                 <th  class="w-15" data-sort-column="account_number_and_iban" data-filter-column="account_number_and_iban"><span class="title">{{ trans('form.account_number') }}</span></th>
                                 <template x-if="'liabilities' !== objectType">
                                     <th  class="w-10" data-sort-column="current_balance"><span class="title">{{ trans('list.currentBalance') }}</span></th>
+                                </template>
+                                <template x-if="'asset' === objectType">
+                                    <th class="text-end" title="{{ trans('firefly.fork_available_balance_help') }}">{{ trans('firefly.fork_available_balance') }}</th>
                                 </template>
                                 <template x-if="'liabilities' === objectType">
                                     <th data-sort-column="debt_amount">
@@ -194,6 +197,14 @@
                                             </template>
                                         </td>
                                     </template>
+                                    <template x-if="'asset' === objectType">
+                                        <td class="text-end">
+                                            <span :class="account.available.cls" x-text="account.available.text"></span>
+                                            <template x-for="piggy in account.piggies" :key="piggy.id">
+                                                <small class="d-block text-muted"><a :href="'./piggy-banks/show/' + piggy.id" x-text="piggy.name"></a>: <span x-text="piggy.amount"></span></small>
+                                            </template>
+                                        </td>
+                                    </template>
                                     <template x-if="'liabilities' === objectType">
                                         <td class="text-end">
                                             <template x-if="!convertToPrimary || account.primary_currency_id === account.currency_id">
@@ -315,8 +326,37 @@
                             </template>
                             </tbody>
                             <tfoot>
+                            <template x-for="row in data.summaryRows" :key="row.key">
+                                <tr>
+                                    <td>&nbsp;</td>
+                                    <td class="text-end">
+                                        <template x-if="'positive' === row.kind">
+                                            <small>{{ trans('firefly.positive_sum') }}<span x-text="row.label"></span></small>
+                                        </template>
+                                        <template x-if="'negative' === row.kind">
+                                            <small>{{ trans('firefly.negative_sum') }}<span x-text="row.label"></span></small>
+                                        </template>
+                                        <template x-if="'total' === row.kind">
+                                            <small><strong>{{ trans('firefly.total') }}<span x-text="row.label"></span></strong></small>
+                                        </template>
+                                    </td>
+                                    <td class="d-lg-table-cell d-none">&nbsp;</td>
+                                    <td>&nbsp;</td>
+                                    <td class="text-end"><span :class="row.balance.cls" x-text="row.balance.text"></span></td>
+                                    <td class="text-end">
+                                        <strong><span :class="row.available.cls" x-text="row.available.text"></span></strong>
+                                        <template x-if="'' !== row.piggy">
+                                            <small class="d-block text-muted"><span x-text="row.piggy"></span> {{ trans('firefly.fork_in_piggy_banks') }}</small>
+                                        </template>
+                                    </td>
+                                    <td class="d-md-table-cell d-none">&nbsp;</td>
+                                    <td class="d-lg-table-cell d-none">&nbsp;</td>
+                                    <td class="text-end d-lg-table-cell d-none"><span :class="row.diff.cls" x-text="row.diff.text"></span></td>
+                                    <td>&nbsp;</td>
+                                </tr>
+                            </template>
                             <template
-                                x-if="data.items.length > 0 && ('asset' === objectType || 'liabilities' === objectType)">
+                                x-if="data.items.length > 0 && 'liabilities' === objectType">
                                 <tr>
                                     <td colspan="3">&nbsp;</td>
                                     <template x-if="'asset' === objectType">
@@ -347,7 +387,7 @@
                                     </template>
                                     <template x-if="'liabilities' === objectType">
                                         <td class="text-end">
-                                            <template x-for="(sum, code) in debts">
+                                            <template x-for="(sum, code) in debts[tableId]">
                                         <span>
                                             <template x-if="sum > 0">
                                                 <span>
@@ -370,7 +410,7 @@
                                         <td>&nbsp;</td> {{-- last activity column --}}
                                     </template>
                                     <td class="text-end">
-                                        <template x-for="(sum, code) in differences">
+                                        <template x-for="(sum, code) in differences[tableId]">
                                         <span>
                                             <template x-if="sum > 0">
                                                 <span>

@@ -74,6 +74,7 @@ return [
     'rule_action_expression'          => 'Invalid expression. :error',
     'rule_action_value'               => 'This value is invalid for the selected action.',
     'file_already_attached'           => 'Uploaded file ":name" is already attached to this object.',
+    'file_zero_length'                => 'The uploaded attachment is empty.',
     'file_attached'                   => 'Successfully uploaded file ":name".',
     'cannot_add_piggy_amount'         => 'This amount cannot be added to the piggy bank.',
     'file_zero'                       => 'The file is zero bytes in size.',

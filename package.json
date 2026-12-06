@@ -12,5 +12,8 @@
         "patch-package": "^8.0.1",
         "vite": "^8.3.4",
         "vite-plugin-full-reload": "^1.2.0"
+    },
+    "overrides": {
+        "chart.js": "4.6.1"
     }
 }

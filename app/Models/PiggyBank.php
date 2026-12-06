@@ -63,6 +63,7 @@ final class PiggyBank extends Model
         'active',
         'transaction_currency_id',
         'native_target_amount',
+        'budget_id',
     ];
 
     /**
@@ -101,6 +102,11 @@ final class PiggyBank extends Model
     public function accountId(): Attribute
     {
         return Attribute::make(get: static fn ($value): int => (int) $value);
+    }
+
+    public function budget(): BelongsTo
+    {
+        return $this->belongsTo(Budget::class);
     }
 
     public function accounts(): BelongsToMany
