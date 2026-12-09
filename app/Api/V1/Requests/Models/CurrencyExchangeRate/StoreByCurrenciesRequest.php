@@ -64,7 +64,7 @@ final class StoreByCurrenciesRequest extends FormRequest
                     return;
                 }
                 if (!is_numeric($rate)) {
-                    $validator->errors()->add('rate', trans('validation.number', ['attribute' => 'rate']));
+                    $validator->errors()->add('rate', trans('validation.numeric', ['attribute' => 'rate']));
 
                     return;
                 }
