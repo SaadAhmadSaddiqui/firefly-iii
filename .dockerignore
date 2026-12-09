@@ -20,4 +20,5 @@ storage/debugbar
 *-transactions*.json
 *-transactions*.csv
 CardHistory_*.csv
+adcb_credit_card_transactions*.pdf
 ngrok_recovery_codes.txt

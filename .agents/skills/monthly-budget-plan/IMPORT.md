@@ -9,7 +9,8 @@ Reached from [SKILL.md](SKILL.md) step 2. The user drops export files in the rep
 | Emirates NBD (#1) | JSON API response | Import this first: card bill payments become NBD → card transfers from this export |
 | Emirates Islamic card (#49) | JSON, same format as NBD | **The portal pages at 300 rows.** A long period arrives as several parts. Check that the parts join with no gap and no overlapping IDs, then import every part |
 | Mashreq card (#50) | JSON (or CSV) | `{"data":{"transactions":[…]}}` wrappers are accepted as-is |
-| FAB card (#51) | CSV, "Download Transactions" | The web API is app-layer encrypted, so use the CSV. **The Unbilled tab is not in the CSV.** Add unbilled items by hand, tagged `fab-unbilled`, with external_id `fab-unbilled-<TxnNo>`. Delete that copy once the item shows up in a later CSV |
+| FAB Cashback (#51, 9267) and Travel (#1627, 7341) | CSV, "Download Transactions" or "Card History" | Select the card in the import page, or pass `--account` in the CLI. Use the bank reference to reconcile any manually added unbilled entries. |
+| ADCB 365 Cashback (#1628) | Credit card statement PDF | The import page extracts the text in the browser. For the CLI, convert it to text with `pdftotext -layout` first. |
 
 Before importing, check each file: account / card number, date range, row count. Then report any gap longer than ~3 days to the user.
 
@@ -22,6 +23,7 @@ Before importing, check each file: account / card number, date range, row count.
    php artisan firefly:bank-import ei ei-part-1.json ei-part-2.json ei-part-3.json --dry-run
    php artisan firefly:bank-import mashreq mashreq.json --dry-run
    php artisan firefly:bank-import fab fab.csv --dry-run
+   php artisan firefly:bank-import adcb adcb-statement.txt --dry-run
    ```
    This is the same pipeline as the Bank Import pages (`BankImportService`): dedupe by bank ID, auth → settled amount refresh, rules fired per transaction.
 3. Look at every `check` line, then run the same commands without `--dry-run`.
