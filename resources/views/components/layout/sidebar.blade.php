@@ -238,6 +238,12 @@
                     <p>FAB</p>
                 </a>
             </li>
+            <li class="nav-item sub-nav-item">
+                <a href="{{ route('bank-import.adcb') }}" class="nav-link {{ menu_item_active_partial('bank-import.adcb') }}">
+                    <em class="nav-icon bi bi-dot"></em>
+                    <p>ADCB</p>
+                </a>
+            </li>
         </ul>
     </li>
     <li class="nav-item">

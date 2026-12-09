@@ -23,12 +23,12 @@ use Illuminate\Console\Command;
  */
 class BankImport extends Command
 {
-    protected $description = 'Import Emirates NBD / Emirates Islamic / Mashreq / FAB exports (same pipeline as the Bank Import pages).';
+    protected $description = 'Import Emirates NBD / Emirates Islamic / Mashreq / FAB exports and ADCB statement text.';
 
     protected $signature = 'firefly:bank-import
-                            {bank : enbd, ei, mashreq or fab}
+                            {bank : enbd, ei, mashreq, fab or adcb}
                             {files* : One or more export files}
-                            {--account= : Firefly asset account ID (defaults: enbd=1, ei=49, mashreq=50, fab=51)}
+                            {--account= : Firefly asset account ID (defaults: enbd=1, ei=49, mashreq=50, fab=51, adcb=1628)}
                             {--format=json : Mashreq only: json or csv}
                             {--user=1 : Firefly III user ID}
                             {--dry-run : Show what would happen without storing anything}';

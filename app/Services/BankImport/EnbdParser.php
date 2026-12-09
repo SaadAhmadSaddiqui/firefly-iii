@@ -319,6 +319,9 @@ class EnbdParser
             '7879' => 'FAB Cashback Card',
             '9267' => 'FAB Cashback Card', // replacement FAB card (2026)
             '0009' => 'Emirates Islamic RTA Credit Card',
+            '7341' => 'FAB Travel Card',
+            '2987' => 'ADCB 365 Cashback Card',
+            '9872' => 'ADCB 365 Cashback Card',
         ];
 
         if (0 < (int) preg_match_all(self::MASKED_CARD, implode(' ', $narrations), $matches)) {

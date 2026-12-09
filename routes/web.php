@@ -1497,7 +1497,7 @@ Route::group(
     }
 );
 
-// Bank import (Emirates NBD / Emirates Islamic, Mashreq, FAB).
+// Bank import (Emirates NBD / Emirates Islamic, Mashreq, FAB, ADCB).
 Route::group(
     ['middleware' => 'user-full-auth', 'namespace' => 'FireflyIII\Http\Controllers', 'prefix' => 'bank-import', 'as' => 'bank-import.'],
     static function (): void {
@@ -1510,6 +1510,9 @@ Route::group(
         Route::post('enbd/import', ['uses' => 'BankImport\ImportController@importEnbd', 'as' => 'enbd.import']);
         Route::post('mashreq/import', ['uses' => 'BankImport\ImportController@importMashreq', 'as' => 'mashreq.import']);
         Route::post('fab/import', ['uses' => 'BankImport\ImportController@importFab', 'as' => 'fab.import']);
+        Route::get('adcb', ['uses' => 'BankImport\ImportController@adcb', 'as' => 'adcb']);
+        Route::post('adcb/preview', ['uses' => 'BankImport\ImportController@previewAdcb', 'as' => 'adcb.preview']);
+        Route::post('adcb/import', ['uses' => 'BankImport\ImportController@importAdcb', 'as' => 'adcb.import']);
     }
 );
 

@@ -6,7 +6,20 @@
                 <h3 class="card-title"><span class="bi bi-upload"></span> Upload</h3>
             </div>
             <div class="card-body">
-                {!! $controls !!}
+                @if (isset($accountOptions))
+                    <div class="mb-3">
+                        <label for="source-account" class="form-label">Target account</label>
+                        <select id="source-account" class="form-select">
+                            @forelse ($accountOptions as $account)
+                                <option value="{{ $account->id }}" @selected($account->id === $defaultAccount)>{{ $account->name }}</option>
+                            @empty
+                                <option value="">No matching card accounts</option>
+                            @endforelse
+                        </select>
+                    </div>
+                @else
+                    {!! $controls !!}
+                @endif
                 <div class="mb-2">
                     <label for="import-file" class="form-label">Upload file</label>
                     <input type="file" id="import-file" class="form-control" accept="{{ $accept }}">

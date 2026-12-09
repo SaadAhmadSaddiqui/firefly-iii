@@ -40,7 +40,16 @@ class FabParser
             return ['transactions' => [], 'skipped' => [['reason' => 'CSV is empty or has no data rows.', 'description' => '']]];
         }
 
-        array_shift($lines);
+        // "Card History" exports start with customer / card / date-range rows
+        // before the real header. Drop everything up to and including the header.
+        $headerIdx = 0;
+        foreach ($lines as $i => $l) {
+            if (str_starts_with(ltrim($l, "\xEF\xBB\xBF \""), 'Posting Date')) {
+                $headerIdx = $i;
+                break;
+            }
+        }
+        $lines = array_slice($lines, $headerIdx + 1);
 
         // Reverse so oldest-first (CSV is newest-first)
         $lines = array_reverse($lines);
@@ -100,7 +109,12 @@ class FabParser
         [$refNumber, $merchantRaw] = $this->parseDescription($rawDesc);
         $merchantName = $this->cleanMerchantName($merchantRaw);
 
-        $externalId = md5(sprintf('%s|%s|%.2f|%d', $transactionDate, $rawDesc, $isDebit ? -$amount : $amount, $csvLine));
+        // FAB's reference number is stable across exports and formats, so key on it.
+        // Rows without one (finance charges) fall back to a content hash without the
+        // CSV line, which differs between the "Download Transactions" and "Card History" exports.
+        $externalId = '' !== $refNumber
+            ? sprintf('fab-%s', $refNumber)
+            : md5(sprintf('%s|%s|%.2f', $transactionDate, $rawDesc, $isDebit ? -$amount : $amount));
 
         $notes = sprintf("FAB CSV line %d\nRef: %s\nDescription: %s", $csvLine, $refNumber, $rawDesc);
 
@@ -128,11 +142,12 @@ class FabParser
                 'notes'                 => $notes,
                 'external_id'           => $externalId,
                 'internal_reference'    => $refNumber,
+                'dedupe_by_internal_reference' => '' !== $refNumber,
                 'original_raw'          => $rawLine,
             ];
         }
 
-        $revenueName = $this->matchRevenueAccount($merchantName);
+        $revenueName = $this->isFee($rawDesc) ? 'FAB Card Fees Reversal' : $this->matchRevenueAccount($merchantName);
 
         return [
             'type'                  => 'deposit',
@@ -148,6 +163,7 @@ class FabParser
             'notes'                 => $notes,
             'external_id'           => $externalId,
             'internal_reference'    => $refNumber,
+            'dedupe_by_internal_reference' => '' !== $refNumber,
             'original_raw'          => $rawLine,
         ];
     }
@@ -156,6 +172,10 @@ class FabParser
     {
         if (preg_match('/^(\d+)\s*-\s*(.+)$/s', $desc, $m)) {
             return [trim($m[1]), trim($m[2])];
+        }
+        // "Card History" export: finance charges come as " - BILLED FINANCE CHARGES".
+        if (preg_match('/^-\s*(.+)$/s', $desc, $m)) {
+            return ['', trim($m[1])];
         }
 
         return ['', $desc];
@@ -188,13 +208,17 @@ class FabParser
 
         return str_contains($upper, 'MEMBERSHIP FEE')
             || str_contains($upper, 'VAT ON MEMBERSHIP')
+            || str_contains($upper, 'VAT REVERSAL')
+            || 1 === preg_match('/\bAMF\b/', $upper)
+            || str_contains($upper, 'LATE PAYMENT FEE')
+            || str_contains($upper, 'VAT ON LATE')
+            || str_contains($upper, 'FINANCE CHARGE')
             || str_contains($upper, 'VAT ON SERVICE')
             || str_contains($upper, 'SERVICE CHARGES');
     }
 
     /**
-     * Credits that are card bill payments (already imported as NBD → FAB transfers):
-     * instant payments ("INSTQ1MUTD4JXA00") and fund transfers ("FT26254J1TJ8-FAB CARD PMT AUH").
+     * Credits paid from the NBD account are already recorded as transfers by that import.
      */
     private function isCardPayment(string $desc): bool
     {

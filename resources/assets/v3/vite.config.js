@@ -54,6 +54,7 @@ export default defineConfig(({ command }) => {
                     "js/pages/accounts/create.js",
                     "js/pages/accounts/edit.js",
                     "js/pages/accounts/index.js",
+                    "js/pages/bank-import/pdf.js",
 
                     // administrations
                     "js/pages/administrations/index.js",

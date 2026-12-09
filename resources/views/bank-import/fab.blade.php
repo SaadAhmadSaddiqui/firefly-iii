@@ -5,7 +5,7 @@
     <details class="card mb-3">
         <summary class="card-header"><span class="bi bi-filetype-csv"></span> Expected CSV format and import rules</summary>
         <div class="card-body">
-            <p>In FAB online banking use <strong>Download Transactions</strong> (CSV). FAB encrypts its web responses, so the CSV is the only export. <strong>Unbilled transactions are not in the CSV</strong>: add them by hand, tagged <code>fab-unbilled</code>, and delete that copy once it shows up in a later CSV.</p>
+            <p>In FAB online banking use <strong>Download Transactions</strong> or <strong>Card History</strong> (CSV), then select the card for that export. If a transaction is missing from your export, you can add it manually with <code>fab-unbilled</code> and reconcile that copy when the transaction appears in a later export.</p>
             <div class="row">
                 <div class="col-md-7">
 <pre class="schema-pre">Posting Date,Value date,Description,Debit Amount,Credit Amount
@@ -27,11 +27,12 @@
         </div>
     </details>
 
-    @include('bank-import.partials.workflow', ['editorLabel' => 'Paste CSV', 'controls' => ''])
+    @include('bank-import.partials.workflow', ['editorLabel' => 'Paste CSV'])
 @endsection
 @section('scripts')
     @include('bank-import.partials.scripts', ['config' => [
         'previewUrl' => route('bank-import.fab.preview'),
         'importUrl'  => route('bank-import.fab.import'),
+        'sourceAccountParamName' => 'source_account_id',
     ]])
 @endsection

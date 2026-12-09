@@ -32,8 +32,20 @@
         if (fi) fi.addEventListener('change', function (e) {
             var f = e.target.files[0];
             if (!f) return;
+            var previewButton = document.getElementById('btn-preview');
+            if (config.pdfModule && /\.pdf$/i.test(f.name)) {
+                editor.setValue('');
+                previewButton.disabled = true;
+                import(config.pdfModule)
+                    .then(function () { return window.bankImportPdfToText(f); })
+                    .then(function (text) { if (fi.files[0] === f) editor.setValue(text); })
+                    .catch(function (error) { if (fi.files[0] === f) alert('Could not read the PDF: ' + error.message); })
+                    .finally(function () { if (fi.files[0] === f) previewButton.disabled = false; });
+                return;
+            }
+            previewButton.disabled = false;
             var r = new FileReader();
-            r.onload = function (ev) { if (editor) editor.setValue(ev.target.result); };
+            r.onload = function (ev) { if (editor && fi.files[0] === f) editor.setValue(ev.target.result); };
             r.readAsText(f);
         });
 
@@ -110,6 +122,8 @@
     function doPreview() {
         var c = content();
         if (!c) { alert('Upload a file or paste content first.'); return; }
+        var a = acct();
+        if (config.sourceAccountParamName && !a) { alert('Select a target account first.'); return; }
         var b = document.getElementById('btn-preview');
         spin(b, true);
 
@@ -121,14 +135,12 @@
             if (fmtEl) fd.append(config.formatParamName, fmtEl.value);
         }
 
-        var a = acct();
         if (config.sourceAccountParamName && a) fd.append(config.sourceAccountParamName, a);
         lastContent = c;
         lastAcct = a;
 
-        fetch(config.previewUrl, { method: 'POST', body: fd, credentials: 'same-origin' })
-            .then(function (r) { return r.json(); })
-            .then(function (d) { spin(b, false); if (d.error) { alert(d.error); return; } showPreview(d); })
+        submit(config.previewUrl, fd)
+            .then(function (d) { spin(b, false); showPreview(d); })
             .catch(function (e) { spin(b, false); alert('Preview failed: ' + e.message); });
     }
 
@@ -147,9 +159,8 @@
         }
         if (config.sourceAccountParamName && lastAcct) fd.append(config.sourceAccountParamName, lastAcct);
 
-        fetch(config.importUrl, { method: 'POST', body: fd, credentials: 'same-origin' })
-            .then(function (r) { return r.json(); })
-            .then(function (d) { spin(b, false); if (d.error) { alert(d.error); return; } showResults(d); })
+        submit(config.importUrl, fd)
+            .then(function (d) { spin(b, false); showResults(d); })
             .catch(function (e) { spin(b, false); alert('Import failed: ' + e.message); });
     }
 
@@ -168,10 +179,20 @@
         }
         if (config.sourceAccountParamName && lastAcct) fd.append(config.sourceAccountParamName, lastAcct);
 
-        fetch(config.importUrl, { method: 'POST', body: fd, credentials: 'same-origin' })
-            .then(function (r) { return r.json(); })
-            .then(function (d) { spin(b, false); if (d.error) { alert(d.error); return; } showDryRunResults(d); })
+        submit(config.importUrl, fd)
+            .then(function (d) { spin(b, false); showDryRunResults(d); })
             .catch(function (e) { spin(b, false); alert('Dry run failed: ' + e.message); });
+    }
+
+    async function submit(url, body) {
+        var response = await fetch(url, {
+            method: 'POST', body: body, credentials: 'same-origin', headers: { Accept: 'application/json' }
+        });
+        var data = await response.json();
+        if (!response.ok || data.error) {
+            throw new Error(data.error || data.message || ('HTTP ' + response.status));
+        }
+        return data;
     }
 
     function showPreview(data) {

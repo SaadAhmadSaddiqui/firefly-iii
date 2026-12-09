@@ -23,6 +23,7 @@
         "i18next-http-backend": "^4.0.10",
         "i18next-localstorage-backend": "^4.2.0",
         "leaflet": "^1.9.4",
+        "pdfjs-dist": "6.5.438",
         "shepherd.js": "^16.0.0",
         "store": "^2.0.12"
     },

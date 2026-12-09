@@ -87,6 +87,9 @@ final class SecureHeaders
         //        }
 
         $route              = $request->route();
+        if ($request->routeIs('bank-import.adcb')) {
+            $csp[] = "worker-src 'self'";
+        }
         $customUrl          = '';
         $authGuard          = (string) config('firefly.authentication_guard');
         $logoutUrl          = (string) config('firefly.custom_logout_url');

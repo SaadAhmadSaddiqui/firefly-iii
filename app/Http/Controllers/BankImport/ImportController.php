@@ -11,10 +11,11 @@ use FireflyIII\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
 
 /**
- * Bank import pages (Emirates NBD / Emirates Islamic, Mashreq, FAB): upload or paste an export,
- * preview what will be created, then import. All parsing and importing lives in BankImportService.
+ * Preview and import bank exports through the shared BankImportService.
  */
 class ImportController extends Controller
 {
@@ -22,6 +23,7 @@ class ImportController extends Controller
         'enbd'    => ['title' => 'Emirates NBD / Islamic', 'format' => 'json', 'accept' => '.json'],
         'mashreq' => ['title' => 'Mashreq', 'format' => 'json', 'accept' => '.json,.csv'],
         'fab'     => ['title' => 'FAB', 'format' => 'csv', 'accept' => '.csv'],
+        'adcb'    => ['title' => 'ADCB', 'format' => 'text', 'accept' => '.pdf,.txt'],
     ];
 
     public function __construct(private readonly BankImportService $service)
@@ -51,6 +53,11 @@ class ImportController extends Controller
         return $this->page('fab');
     }
 
+    public function adcb(): View
+    {
+        return $this->page('adcb');
+    }
+
     public function previewEnbd(Request $request): JsonResponse
     {
         return $this->preview($request, 'enbd');
@@ -64,6 +71,11 @@ class ImportController extends Controller
     public function previewFab(Request $request): JsonResponse
     {
         return $this->preview($request, 'fab');
+    }
+
+    public function previewAdcb(Request $request): JsonResponse
+    {
+        return $this->preview($request, 'adcb');
     }
 
     public function importEnbd(Request $request): JsonResponse
@@ -81,6 +93,11 @@ class ImportController extends Controller
         return $this->import($request, 'fab');
     }
 
+    public function importAdcb(Request $request): JsonResponse
+    {
+        return $this->import($request, 'adcb');
+    }
+
     private function page(string $bank): View
     {
         /** @var User $user */
@@ -91,6 +108,7 @@ class ImportController extends Controller
             'bank'           => $bank,
             'accept'         => self::PAGES[$bank]['accept'],
             'defaultAccount' => BankImportService::DEFAULT_ACCOUNTS[$bank],
+            'accountOptions' => in_array($bank, ['fab', 'adcb'], true) ? $this->assetAccountsNamed($user, strtoupper($bank)) : null,
             'budgets'        => $user->budgets()->where('active', true)->orderBy('name')->get(['id', 'name']),
             'categories'     => $user->categories()->orderBy('name')->get(['id', 'name']),
             'bills'          => $user->bills()->where('active', true)->orderBy('name')->get(['id', 'name']),
@@ -124,7 +142,22 @@ class ImportController extends Controller
 
     private function accountId(Request $request, string $bank): int
     {
-        return (int) $request->input('source_account_id', BankImportService::DEFAULT_ACCOUNTS[$bank]);
+        $id = (int) $request->input('source_account_id', BankImportService::DEFAULT_ACCOUNTS[$bank]);
+        if (in_array($bank, ['fab', 'adcb'], true) && !$this->assetAccountsNamed($request->user(), strtoupper($bank))->contains('id', $id)) {
+            throw ValidationException::withMessages(['source_account_id' => 'Select one of your active card accounts for this bank.']);
+        }
+
+        return $id;
+    }
+
+    private function assetAccountsNamed(User $user, string $prefix): Collection
+    {
+        return $user->accounts()
+            ->whereHas('accountType', static fn ($query) => $query->where('type', 'Asset account'))
+            ->where('active', true)
+            ->orderBy('id')
+            ->get()
+            ->filter(static fn ($account): bool => str_starts_with(strtoupper($account->name), $prefix));
     }
 
     private function extractContent(Request $request): ?string

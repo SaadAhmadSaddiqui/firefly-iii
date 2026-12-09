@@ -30,6 +30,7 @@ class BankImportService
         'ei'      => 49,  // Emirates Islamic RTA credit card (same JSON format as ENBD)
         'mashreq' => 50,  // Mashreq Cashback card
         'fab'     => 51,  // FAB Cashback card
+        'adcb'    => 1628, // ADCB 365 Cashback card
     ];
 
     /**
@@ -43,6 +44,7 @@ class BankImportService
             'enbd', 'ei' => new EnbdParser()->parse($content, $accountId),
             'mashreq'    => new MashreqParser()->parse($content, $accountId, $format),
             'fab'        => new FabParser()->parse($content, $accountId),
+            'adcb'       => new AdcbParser()->parse($content, $accountId),
             default      => throw new InvalidArgumentException(sprintf('Unknown bank "%s".', $bank)),
         };
     }
@@ -90,7 +92,17 @@ class BankImportService
                 try {
                     // Auth→settle: the same external_id may come back with the final billed amount.
                     // Refresh the existing journal instead of keeping the auth amount or adding a copy.
-                    $existing = $this->findJournalByExternalId($mapped['external_id'] ?? null);
+                    $byReference = true === ($mapped['dedupe_by_internal_reference'] ?? false);
+                    $byAccount = $byReference || true === ($mapped['dedupe_by_account'] ?? false);
+                    $accountId = null;
+                    if ($byAccount) {
+                        $accountId = (int) ('withdrawal' === $mapped['type'] ? $mapped['source_id'] : $mapped['destination_id']);
+                    }
+                    $existing = $this->findJournalByReference($user, 'external_id', $mapped['external_id'] ?? null, $accountId);
+                    if (null === $existing && $byReference) {
+                        $existing = $this->findJournalByReference($user, 'internal_reference', $mapped['internal_reference'] ?? null, $accountId);
+                    }
+                    unset($mapped['dedupe_by_internal_reference'], $mapped['dedupe_by_account']);
                     if (null !== $existing) {
                         $result = $this->refreshExistingJournalAmount($existing, $mapped);
                         if ('updated' === $result['status']) {
@@ -172,18 +184,21 @@ class BankImportService
         $engine->fire();
     }
 
-    private function findJournalByExternalId(?string $externalId): ?TransactionJournal
+    private function findJournalByReference(User $user, string $name, ?string $reference, ?int $accountId): ?TransactionJournal
     {
-        if (null === $externalId || '' === $externalId) {
+        if (null === $reference || '' === $reference) {
             return null;
         }
 
-        $meta = TransactionJournalMeta::where('name', 'external_id')
-            ->where('hash', hash('sha256', json_encode($externalId, JSON_THROW_ON_ERROR)))
-            ->whereNull('deleted_at')
-            ->first();
+        $journalIds = TransactionJournalMeta::where('name', $name)
+            ->where('hash', hash('sha256', json_encode($reference, JSON_THROW_ON_ERROR)))
+            ->select('transaction_journal_id');
+        $query = TransactionJournal::whereBelongsTo($user, 'user')->whereIn('id', $journalIds);
+        if (null !== $accountId) {
+            $query->whereHas('transactions', static fn ($transactions) => $transactions->where('account_id', $accountId));
+        }
 
-        return null === $meta ? null : TransactionJournal::where('id', $meta->transaction_journal_id)->whereNull('deleted_at')->first();
+        return $query->first();
     }
 
     /**
