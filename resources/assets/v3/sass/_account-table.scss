@@ -1,0 +1,63 @@
+.account-table-scroll {
+    overflow-x: auto;
+}
+
+.account-table {
+    margin-bottom: 0;
+
+    th[data-account-column] {
+        position: relative;
+        padding-inline-end: .875rem;
+    }
+
+    .account-amount,
+    td :is(.money-positive, .money-negative, .money-neutral),
+    &:not(.has-column-widths) .account-date {
+        white-space: nowrap;
+    }
+
+    .account-piggy {
+        overflow-wrap: anywhere;
+    }
+
+    &:not(.has-column-widths) th[data-account-column="available"] {
+        min-width: 14rem;
+    }
+
+    &.has-column-widths {
+        table-layout: fixed;
+
+        :is(td, th) {
+            overflow-wrap: anywhere;
+        }
+    }
+}
+
+.account-column-grip {
+    cursor: col-resize;
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 0 auto;
+    inset-inline: auto 0;
+    width: .875rem;
+    touch-action: none;
+    user-select: none;
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset-block: 25%;
+        inset-inline-end: .25rem;
+        border-inline-end: 1px solid var(--bs-secondary-color);
+        opacity: .5;
+    }
+
+    &:is(:hover, :focus-visible, [data-dragging])::after {
+        opacity: 1;
+        border-color: var(--bs-emphasis-color);
+    }
+}
+
+[data-account-reset][hidden] {
+    display: none;
+}

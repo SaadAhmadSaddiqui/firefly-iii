@@ -25,10 +25,12 @@ import Alpine from "@alpinejs/csp";
 import { getVariable } from "../../store/get-variable.js";
 import Put from "../../api/model/account/put.js";
 import Get from "../../api/model/account/get.js";
+import PiggyBankGet from "../../api/model/piggy-bank/get.js";
 import formatDate from "../../util/format-date.js";
 import formatMoney from "../../util/format-money.js";
 import i18next from "i18next";
 import { addDrag } from "../shared/drag-and-droppable-rows.js";
+import mountAccountColumnWidths from "./column-widths.js";
 import {
     initFromLocalStorage,
     initFromQueryParams,
@@ -55,6 +57,7 @@ let index = function () {
         sums: {},
         debts: {},
         differences: {},
+        reservedAccounts: null,
 
         // grouped objects per object group.
         groupedObjects: {},
@@ -78,11 +81,13 @@ let index = function () {
         getSortInstructions: getSortInstructions,
 
         sortableTable: null,
+        refreshAccountTables: null,
 
         init() {
             // prepare some variables.
             const address = window.location.href.split("?")[0].split("/");
             this.objectType = address[address.length - 1].substring(0, 15);
+            this.refreshAccountTables = mountAccountColumnWidths(this.$root, this.objectType);
             this.defaultSortColumns =
                 "expense" === this.objectType || "revenue" === this.objectType
                     ? { main: "name" }
@@ -243,9 +248,8 @@ let index = function () {
                     end: end,
                 };
             }
-            new Get()
-                .list(downloadParams)
-                .then((response) => {
+            Promise.all([new Get().list(downloadParams), this.loadReservedAccounts()])
+                .then(([response, reserved]) => {
                     // console.log("After download", downloadParams);
                     // safety catch for search.
                     if (null !== this.sortableTable) {
@@ -329,18 +333,15 @@ let index = function () {
                                 this.debts[group][pcc] += current.attributes.pc_debt_amount_float;
                                 this.differences[group][pcc] += current.attributes.pc_balance_difference_float;
                             }
-                            let lastActivity = formatDate(
-                                current.attributes.last_activity,
-                                i18next.t("config.date_time_fns_short", { lng: locale }),
-                                locale,
-                            );
-                            let lastActivityTimestamp = new Date(current.attributes.last_activity).getTime();
-                            let noLastActivity = false;
-                            if (null === current.attributes.last_activity) {
-                                lastActivity = i18next.t("firefly.never");
-                                noLastActivity = true;
-                                lastActivityTimestamp = 0;
-                            }
+                            const activity = current.attributes.last_activity;
+                            const noLastActivity = activity === null;
+                            const lastActivity = noLastActivity
+                                ? i18next.t("firefly.never")
+                                : formatDate(activity, i18next.t("config.month_and_day_fns", { lng: locale }), locale);
+                            const lastActivityTitle = noLastActivity
+                                ? ""
+                                : formatDate(activity, i18next.t("config.date_time_fns_short", { lng: locale }), locale);
+                            const lastActivityTimestamp = noLastActivity ? 0 : new Date(activity).getTime();
                             // console.log('ID is', parseInt(current.id));
                             let account = {
                                 id: parseInt(current.id),
@@ -355,9 +356,12 @@ let index = function () {
 
                                 currency_id: parseInt(current.attributes.currency_id),
                                 primary_currency_id: parseInt(current.attributes.primary_currency_id),
+                                currency_code: cc,
+                                currency_name: current.attributes.currency_name,
 
                                 active: current.attributes.active,
                                 last_activity: lastActivity,
+                                last_activity_title: lastActivityTitle,
                                 last_activity_timestamp: lastActivityTimestamp,
                                 no_last_activity: noLastActivity,
 
@@ -387,7 +391,7 @@ let index = function () {
                                 ),
                                 liability_interest: current.attributes.interest,
                                 liability_interest_period: i18next
-                                    .t("firefly.interest_calc_" + current.attributes.interest_period)
+                                    .t("firefly.interest_calc_" + (current.attributes.interest_period ?? ""))
                                     .toLowerCase(),
                             };
                             downloadedObjectGroups[group].items.push(account);
@@ -397,21 +401,110 @@ let index = function () {
                     // initialize sortable table.
                     if (null !== tableId) {
                         this.sortableTable.loadingNewSorts[tableId] = false;
-                        this.groupedObjects[tableId].items = downloadedObjectGroups[tableId].items;
+                        const group = this.groupedObjects[tableId];
+                        group.items = downloadedObjectGroups[tableId]?.items ?? [];
+                        group.summaryRows = this.buildAvailableSummary(group.items, reserved);
                     }
 
                     if (null === tableId) {
                         downloadedObjectGroups = sortGroupedObjects(downloadedObjectGroups, this.listPageSize);
+                        for (const group of Object.values(downloadedObjectGroups)) {
+                            group.summaryRows = this.buildAvailableSummary(group.items, reserved);
+                        }
                         this.launchSortableTable(downloadedObjectGroups);
                     }
                 })
                 .then(() => {
                     const tBodies = document.querySelectorAll(".sortable tbody");
-                    console.log(tBodies);
                     tBodies.forEach((tbody) => {
                         addDrag(tbody);
                     });
+                    this.$nextTick(() => this.refreshAccountTables());
                 });
+        },
+
+        loadReservedAccounts() {
+            if ("asset" !== this.objectType || this.anonymous) {
+                return {};
+            }
+            this.reservedAccounts ??= (async () => {
+                const getter = new PiggyBankGet();
+                const reserved = {};
+                let page = 1;
+                let totalPages;
+                do {
+                    const { data } = await getter.list({ page, limit: 100 });
+                    for (const piggy of data.data) {
+                        for (const account of piggy.attributes.accounts ?? []) {
+                            const amount = Number(account.current_amount);
+                            if (Number.isFinite(amount) && amount !== 0) {
+                                reserved[account.account_id] ??= [];
+                                reserved[account.account_id].push({ id: piggy.id, name: piggy.attributes.name, amount });
+                            }
+                        }
+                    }
+                    totalPages = Number(data.meta.pagination.total_pages);
+                    page += 1;
+                } while (page <= totalPages);
+                return reserved;
+            })().catch(() => {
+                this.reservedAccounts = null;
+                return {};
+            });
+            return this.reservedAccounts;
+        },
+
+        buildAvailableSummary(accounts, reserved) {
+            if ("asset" !== this.objectType) {
+                return [];
+            }
+            const totals = new Map();
+            const round = (value) => Math.round(value * 100) / 100;
+            const cell = (value, code) => ({
+                text: formatMoney(value, code),
+                cls: value > 0 ? "money-positive" : value < 0 ? "money-negative" : "money-neutral",
+            });
+            for (const account of accounts) {
+                const code = account.currency_code;
+                const piggies = reserved[account.id] ?? [];
+                const held = round(piggies.reduce((sum, piggy) => sum + piggy.amount, 0));
+                const balance = account.current_balance_float;
+                const difference = account.balance_difference_float;
+                const available = round(balance - held);
+                account.available = cell(available, code);
+                account.piggies = piggies.map((piggy) => ({ ...piggy, amount: formatMoney(-piggy.amount, code) }));
+                if (!totals.has(code)) {
+                    totals.set(code, { name: account.currency_name ?? code, balance: 0, difference: 0,
+                        positive: 0, negative: 0, increases: 0, decreases: 0, held: 0, available: 0 });
+                }
+                const sum = totals.get(code);
+                sum.balance = round(sum.balance + balance);
+                sum.difference = round(sum.difference + difference);
+                sum.positive = round(sum.positive + Math.max(balance, 0));
+                sum.negative = round(sum.negative + Math.min(balance, 0));
+                sum.increases = round(sum.increases + Math.max(difference, 0));
+                sum.decreases = round(sum.decreases + Math.min(difference, 0));
+                sum.held = round(sum.held + held);
+                sum.available = round(sum.available + available);
+            }
+
+            const rows = [];
+            for (const [code, sum] of totals) {
+                const empty = { text: "", cls: "" };
+                const label = ` (${sum.name})`;
+                if (sum.positive !== 0) {
+                    rows.push({ key: `${code}-positive`, kind: "positive", label, balance: cell(sum.positive, code),
+                        diff: cell(sum.increases, code), available: empty, piggy: "" });
+                }
+                if (sum.negative !== 0) {
+                    rows.push({ key: `${code}-negative`, kind: "negative", label, balance: cell(sum.negative, code),
+                        diff: cell(sum.decreases, code), available: empty, piggy: "" });
+                }
+                rows.push({ key: `${code}-total`, kind: "total", label, balance: cell(sum.balance, code),
+                    diff: cell(sum.difference, code), available: cell(sum.available, code),
+                    piggy: sum.held !== 0 ? formatMoney(sum.held, code) : "" });
+            }
+            return rows;
         },
 
         addSpaces(iban) {

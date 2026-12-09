@@ -49,11 +49,38 @@ $primary: #1e6581; // original
     //$success: $success,
     $font-size-base: $font-size-base
 );
+@use "account-table";
 @import "shepherd.js/dist/css/shepherd.css";
 
-// btn-outline-secondary
 html[data-bs-theme="dark"] .btn-outline-secondary {
-    color: rgb(222, 226, 230);
+    --bs-btn-color: #dee2e6;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #495057;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #495057;
+}
+
+html[data-bs-theme="dark"] .btn-outline-success {
+    --bs-btn-color: #63cf9b;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #146c43;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #146c43;
+}
+
+html[data-bs-theme="dark"] .btn-outline-primary {
+    --bs-btn-color: #80c4e0;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-active-color: #fff;
+}
+
+html[data-bs-theme="dark"] .btn-outline-dark {
+    --bs-btn-color: #dee2e6;
+    --bs-btn-border-color: #6c757d;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #495057;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #495057;
 }
 
 // for sortable tables
@@ -71,11 +98,6 @@ table.sortable th[data-sort-column].sortable_sorted_asc:not(th.is-searching):bef
 }
 table.sortable th[data-sort-column].sortable_sorted_desc:not(th.is-searching):before {
     content: "\25BE ";
-}
-
-html[data-bs-theme="dark"] .btn-outline-success {
-    color: rgb(31 160 98) !important;
-    //color: red;
 }
 
 // for light mode, different money colors are used.
