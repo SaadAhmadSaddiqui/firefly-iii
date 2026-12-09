@@ -1,6 +1,11 @@
 @extends('layout.v3.session')
 @section('content')
-    <div class="row" x-data="index">
+    <div class="row" x-data="index" data-account-resize-label="{{ __('firefly.resize_account_column') }}">
+        <div class="col-12 text-end">
+            <button type="button" class="btn btn-link btn-sm mb-2" data-account-reset hidden>
+                {{ __('firefly.reset_account_column_widths') }}
+            </button>
+        </div>
         <template x-if="true === loadingPage">
             <div class="col-lg-12 text-center">
                 <div id="status-box" class="p-3 install-box-border">
@@ -17,7 +22,7 @@
                         <div class="row">
                             <div class="col">
                                 <template x-if="'ungrouped' === data.title">
-                                    <h3 class="card-title" x-text="i18next.t('firefly.default_group_title_name')"></h3>
+                                    <h3 class="card-title">{{ trans('firefly.default_group_title_name') }}</h3>
                                 </template>
                                 <template x-if="'ungrouped' !== data.title">
                                     <h3 class="card-title" x-text="data.title"></h3>
@@ -31,62 +36,51 @@
                         </div>
                     </div>
                     <div class="card-body p-0">
-                        <table :data-sort-identifier="tableId" class="table table-valign-middle table-sm table-hover sortable">
+                        <x-elements.alpine.page-navigation />
+                        <div class="account-table-scroll" tabindex="0" role="region" aria-label="{{ $subTitle }}">
+                        <table :data-sort-identifier="tableId" class="table table-valign-middle table-sm table-hover sortable account-table">
                             <thead>
-                            <template x-if="sortableTable.totalPages[tableId] > 1">
-                                <tr>
-                                    <th colspan="10">
-                                        <x-elements.alpine.page-navigation />
-                                    </th>
-                                </tr>
-                            </template>
                             <tr>
-                                <th data-sort-column="order" data-edit-column="name" class="w-5">
+                                <th data-account-column="order" data-account-resize-label="{{ __('list.drag_and_drop') }}" data-sort-column="order" data-edit-column="name">
                                     <span class="title">&nbsp;</span>
                                 </th>
-                                <th data-sort-column="name" data-filter-column="name" class="w-20"><span class="title">{{ trans('list.name') }}</span></th>
+                                <th data-account-column="name" data-sort-column="name" data-filter-column="name"><span class="title">{{ trans('list.name') }}</span></th>
                                 <template x-if="'asset' === objectType">
                                     {{-- hide on LG and smaller. --}}
-                                    <th data-sort-column="role"  class="w-10 d-lg-table-cell d-none"><span class="title">{{ trans('list.role') }}</span></th>
+                                    <th data-account-column="role" data-sort-column="role"  class="d-lg-table-cell d-none"><span class="title">{{ trans('list.role') }}</span></th>
                                 </template>
                                 <template x-if="'liabilities' === objectType">
-                                    <th class="w-10" data-sort-column="account_type_id"><span class="title">{{ trans('list.liability_type') }}</span></th>
+                                    <th data-account-column="type" data-sort-column="account_type_id"><span class="title">{{ trans('list.liability_type') }}</span></th>
                                 </template>
                                 <template x-if="'liabilities' === objectType">
-                                    <th  class="w-10" data-sort-column="liability_direction"><span class="title">{{ trans('form.liability_direction') }}</span></th>
+                                    <th  data-account-column="direction" data-sort-column="liability_direction"><span class="title">{{ trans('form.liability_direction') }}</span></th>
                                 </template>
                                 <template x-if="'liabilities' === objectType">
-                                    <th data-sort-column="liability_interest"><span class="title">{{ trans('list.interest') }}</span>
+                                    <th data-account-column="interest" data-sort-column="liability_interest"><span class="title">{{ trans('list.interest') }}</span>
                                         ({{ trans('list.interest_period') }})
                                     </th>
                                 </template>
-                                <th  class="w-15" data-sort-column="account_number_and_iban" data-filter-column="account_number_and_iban"><span class="title">{{ trans('form.account_number') }}</span></th>
+                                <th  data-account-column="number" data-sort-column="account_number_and_iban" data-filter-column="account_number_and_iban"><span class="title">{{ trans('form.account_number') }}</span></th>
                                 <template x-if="'liabilities' !== objectType">
-                                    <th  class="w-10" data-sort-column="current_balance"><span class="title">{{ trans('list.currentBalance') }}</span></th>
+                                    <th class="text-end" data-account-column="balance" data-sort-column="current_balance"><span class="title">{{ trans('list.currentBalance') }}</span></th>
+                                </template>
+                                <template x-if="'asset' === objectType">
+                                    <th class="text-end" data-account-column="available" title="{{ trans('firefly.fork_available_balance_help') }}">{{ trans('firefly.fork_available_balance') }}</th>
                                 </template>
                                 <template x-if="'liabilities' === objectType">
-                                    <th data-sort-column="debt_amount">
+                                    <th data-account-column="debt" data-sort-column="debt_amount">
                                         <span class="title">{{ trans('firefly.left_in_debt') }}</span>
                                     </th>
                                 </template>
-                                <th  class="w-5" {{-- hide on SM --}} class="d-md-table-cell d-none">{{ trans('list.active') }}</th>
+                                <th data-account-column="active" class="d-md-table-cell d-none">{{ trans('list.active') }}</th>
                                 {{-- hide last activity to make room for other stuff --}}
                                 <template x-if="'liabilities' !== objectType">
                                     {{-- hide on LG and smaller. --}}
-                                    <th data-sort-column="last_activity" class="w-10 d-lg-table-cell d-none"><span class="title">{{ trans('list.lastActivity') }}</span></th>
+                                    <th data-account-column="last-activity" data-sort-column="last_activity" class="d-lg-table-cell d-none"><span class="title">{{ trans('list.lastActivity') }}</span></th>
                                 </template>
                                 {{-- hide on SM --}}
-                                <th data-sort-column="balance_difference" class="w-10 text-end d-lg-table-cell d-none"><span class="title">{{ trans('list.balanceDiff') }}</span></th>
-                                <th  class="w-5">&nbsp;</th>
-                            </tr>
-                            <tr x-show="true === sortableTable.loadingNewSorts[tableId]">
-                                <th colspan="12">
-                                    <div class="p-3 text-center">
-                                        <div class="spinner-border spinner-border-sm" role="status">
-                                            <span class="visually-hidden">{{ __('firefly.thinking') }}</span>
-                                        </div>
-                                    </div>
-                                </th>
+                                <th data-account-column="difference" data-sort-column="balance_difference" class="text-end d-lg-table-cell d-none"><span class="title">{{ trans('list.balanceDiff') }}</span></th>
+                                <th data-account-column="actions" data-account-resize-label="{{ __('firefly.actions') }}">&nbsp;</th>
                             </tr>
                             </thead>
                             <tbody>
@@ -194,6 +188,17 @@
                                             </template>
                                         </td>
                                     </template>
+                                    <template x-if="'asset' === objectType">
+                                        <td class="text-end">
+                                            <span :class="account.available.cls" x-text="account.available.text"></span>
+                                            <template x-for="piggy in account.piggies" :key="piggy.id">
+                                                <small class="d-block text-muted account-piggy">
+                                                    <a :href="'./piggy-banks/show/' + piggy.id" x-text="piggy.name"></a>:
+                                                    <span class="account-amount" x-text="piggy.amount"></span>
+                                                </small>
+                                            </template>
+                                        </td>
+                                    </template>
                                     <template x-if="'liabilities' === objectType">
                                         <td class="text-end">
                                             <template x-if="!convertToPrimary || account.primary_currency_id === account.currency_id">
@@ -242,16 +247,16 @@
                                         </template>
                                     </td>
                                     <template x-if="'liabilities' !== objectType">
-                                        <td>
+                                        <td class="account-date d-lg-table-cell d-none">
                                             <template x-if="true === account.no_last_activity">
                                                 <em class="text-muted" x-text="account.last_activity"></em>
                                             </template>
                                             <template x-if="false === account.no_last_activity">
-                                                <span x-text="account.last_activity"></span>
+                                                <span :title="account.last_activity_title" x-text="account.last_activity"></span>
                                             </template>
                                         </td>
                                     </template>
-                                    <td class="text-end">
+                                    <td class="text-end d-lg-table-cell d-none">
                                         <template x-if="!convertToPrimary || account.primary_currency_id === account.currency_id">
                                             <span>
                                                 <template x-if="0.0 === account.balance_difference_float">
@@ -315,8 +320,37 @@
                             </template>
                             </tbody>
                             <tfoot>
+                            <template x-for="row in data.summaryRows" :key="row.key">
+                                <tr>
+                                    <td>&nbsp;</td>
+                                    <td class="text-end">
+                                        <template x-if="'positive' === row.kind">
+                                            <small>{{ trans('firefly.positive_sum') }}<span x-text="row.label"></span></small>
+                                        </template>
+                                        <template x-if="'negative' === row.kind">
+                                            <small>{{ trans('firefly.negative_sum') }}<span x-text="row.label"></span></small>
+                                        </template>
+                                        <template x-if="'total' === row.kind">
+                                            <small><strong>{{ trans('firefly.total') }}<span x-text="row.label"></span></strong></small>
+                                        </template>
+                                    </td>
+                                    <td class="d-lg-table-cell d-none">&nbsp;</td>
+                                    <td>&nbsp;</td>
+                                    <td class="text-end"><span :class="row.balance.cls" x-text="row.balance.text"></span></td>
+                                    <td class="text-end">
+                                        <strong><span :class="row.available.cls" x-text="row.available.text"></span></strong>
+                                        <template x-if="'' !== row.piggy">
+                                            <small class="d-block text-muted"><span class="account-amount" x-text="row.piggy"></span> {{ trans('firefly.fork_in_piggy_banks') }}</small>
+                                        </template>
+                                    </td>
+                                    <td class="d-md-table-cell d-none">&nbsp;</td>
+                                    <td class="d-lg-table-cell d-none">&nbsp;</td>
+                                    <td class="text-end d-lg-table-cell d-none"><span :class="row.diff.cls" x-text="row.diff.text"></span></td>
+                                    <td>&nbsp;</td>
+                                </tr>
+                            </template>
                             <template
-                                x-if="data.items.length > 0 && ('asset' === objectType || 'liabilities' === objectType)">
+                                x-if="data.items.length > 0 && 'liabilities' === objectType">
                                 <tr>
                                     <td colspan="3">&nbsp;</td>
                                     <template x-if="'asset' === objectType">
@@ -347,7 +381,7 @@
                                     </template>
                                     <template x-if="'liabilities' === objectType">
                                         <td class="text-end">
-                                            <template x-for="(sum, code) in debts">
+                                            <template x-for="(sum, code) in debts[tableId]">
                                         <span>
                                             <template x-if="sum > 0">
                                                 <span>
@@ -365,12 +399,12 @@
                                             </template>
                                         </td>
                                     </template>
-                                    <td>&nbsp;</td> <!-- is active column -->
+                                    <td class="d-md-table-cell d-none">&nbsp;</td> <!-- is active column -->
                                     <template x-if="'liabilities' !== objectType">
-                                        <td>&nbsp;</td> {{-- last activity column --}}
+                                        <td class="d-lg-table-cell d-none">&nbsp;</td> {{-- last activity column --}}
                                     </template>
-                                    <td class="text-end">
-                                        <template x-for="(sum, code) in differences">
+                                    <td class="text-end d-lg-table-cell d-none">
+                                        <template x-for="(sum, code) in differences[tableId]">
                                         <span>
                                             <template x-if="sum > 0">
                                                 <span>
@@ -396,15 +430,15 @@
                                     </template>
                                 </tr>
                             </template>
-                            <template x-if="sortableTable.totalPages[tableId] > 1">
-                                <tr>
-                                    <th colspan="10">
-                                        <x-elements.alpine.page-navigation />
-                                    </th>
-                                </tr>
-                            </template>
                             </tfoot>
                         </table>
+                        </div>
+                        <p x-show="true === sortableTable.loadingNewSorts[tableId]" class="m-2 text-center">
+                            <span class="spinner-border spinner-border-sm" role="status">
+                                <span class="visually-hidden">{{ __('firefly.thinking') }}</span>
+                            </span>
+                        </p>
+                        <x-elements.alpine.page-navigation />
                     </div>
                     <x-elements.card-footer-with-menu
                         :route="route('accounts.create', $objectType) . '?_from=' . urlencode($FF3_FROM)"
