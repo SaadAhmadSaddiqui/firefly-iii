@@ -33,19 +33,21 @@ class GenerateJsTranslations extends Command
 
         $english = $this->collect('en_US', $wanted, []);
         $written = 0;
+        $installed = 0;
         foreach ($languages as $language) {
             if (!is_dir(resource_path('lang/'.$language))) {
                 continue;
             }
+            ++$installed;
             $content = $this->collect($language, $wanted, $english);
-            $json    = json_encode($content, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            $json    = json_encode($content, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
             $codes   = array_unique([$content['config']['html_language'] ?? $language, str_replace('_', '-', $language), $language]);
             foreach ($codes as $code) {
                 file_put_contents(sprintf('%s/%s.json', $target, $code), $json);
                 ++$written;
             }
         }
-        $this->info(sprintf('Wrote %d translation files for %d languages to %s.', $written, count($languages), $target));
+        $this->info(sprintf('Wrote %d translation files to %s (%d locale directories).', $written, $target, $installed));
 
         return self::SUCCESS;
     }

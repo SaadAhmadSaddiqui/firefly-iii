@@ -27,13 +27,13 @@
                             <ul class="pagination">
                                 <template x-if="1 === this.page">
                                     <li class="page-item disabled" aria-disabled="true"
-                                        :aria-label="i18next.t('pagination.previous')">
+                                        aria-label="{{ html_entity_decode(__('pagination.previous')) }}">
                                         <span class="page-link" aria-hidden="true">&lsaquo;</span>
                                     </li>
                                 </template>
                                 <template x-if="1 !== this.page">
                                     <li class="page-item">
-                                        <a class="page-link" :href="'/exchange-rates/'+from_code+'/'+to_code+'?page=' + (this.page-1)" rel="prev" :aria-label="i18next.t('pagination.next')">&lsaquo;</a>
+                                        <a class="page-link" :href="'/exchange-rates/'+from_code+'/'+to_code+'?page=' + (this.page-1)" rel="prev" aria-label="{{ html_entity_decode(__('pagination.previous')) }}">&lsaquo;</a>
                                     </li>
                                 </template>
                                 <template x-for="item in this.totalPages">
@@ -43,10 +43,10 @@
                                     </li>
                                 </template>
                                 <template x-if="totalPages !== page">
-                                    <li class="page-item"><a class="page-link" :href="'/exchange-rates/'+from_code+'/'+to_code+'?page=' + (this.page+1)" rel="next" :aria-label="i18next.t('pagination.next')">&rsaquo;</a></li>
+                                    <li class="page-item"><a class="page-link" :href="'/exchange-rates/'+from_code+'/'+to_code+'?page=' + (this.page+1)" rel="next" aria-label="{{ html_entity_decode(__('pagination.next')) }}">&rsaquo;</a></li>
                                 </template>
                                 <template x-if="totalPages === page">
-                                    <li class="page-item disabled" aria-disabled="true" :aria-label="i18next.t('pagination.next')"><span class="page-link" aria-hidden="true">&rsaquo;</span></li>
+                                    <li class="page-item disabled" aria-disabled="true" aria-label="{{ html_entity_decode(__('pagination.next')) }}"><span class="page-link" aria-hidden="true">&rsaquo;</span></li>
                                 </template>
                             </ul>
                         </nav>
@@ -121,13 +121,13 @@
                                 <ul class="pagination">
                                     <template x-if="1 === this.page">
                                         <li class="page-item disabled" aria-disabled="true"
-                                            :aria-label="i18next.t('pagination.previous')">
+                                            aria-label="{{ html_entity_decode(__('pagination.previous')) }}">
                                             <span class="page-link" aria-hidden="true">&lsaquo;</span>
                                         </li>
                                     </template>
                                     <template x-if="1 !== this.page">
                                         <li class="page-item">
-                                            <a class="page-link" :href="'/exchange-rates/'+from_code+'/'+to_code+'?page=' + (this.page-1)" rel="prev" :aria-label="i18next.t('pagination.next')">&lsaquo;</a>
+                                            <a class="page-link" :href="'/exchange-rates/'+from_code+'/'+to_code+'?page=' + (this.page-1)" rel="prev" aria-label="{{ html_entity_decode(__('pagination.previous')) }}">&lsaquo;</a>
                                         </li>
                                     </template>
                                     <template x-for="item in this.totalPages">
@@ -137,10 +137,10 @@
                                         </li>
                                     </template>
                                     <template x-if="totalPages !== page">
-                                        <li class="page-item"><a class="page-link" :href="'/exchange-rates/'+from_code+'/'+to_code+'?page=' + (this.page+1)" rel="next" :aria-label="i18next.t('pagination.next')">&rsaquo;</a></li>
+                                        <li class="page-item"><a class="page-link" :href="'/exchange-rates/'+from_code+'/'+to_code+'?page=' + (this.page+1)" rel="next" aria-label="{{ html_entity_decode(__('pagination.next')) }}">&rsaquo;</a></li>
                                     </template>
                                     <template x-if="totalPages === page">
-                                        <li class="page-item disabled" aria-disabled="true" :aria-label="i18next.t('pagination.next')"><span class="page-link" aria-hidden="true">&rsaquo;</span></li>
+                                        <li class="page-item disabled" aria-disabled="true" aria-label="{{ html_entity_decode(__('pagination.next')) }}"><span class="page-link" aria-hidden="true">&rsaquo;</span></li>
                                     </template>
                                 </ul>
                             </nav>
