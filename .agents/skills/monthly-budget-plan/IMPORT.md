@@ -38,7 +38,7 @@ Before importing, check each file: account / card number, date range, row count.
 ## Still needs a human (reported as `check` lines)
 
 - **`possible-duplicate`:** a pending hold with a settled charge of the same amount within 10 days. Usually the same purchase with a different ID. Delete the hold if so, and keep it if it's a genuine second purchase.
-- **`unidentified-card`:** an NBD card payment to a card that isn't in Firefly ("card ending 1234"), or with no card number at all ("RMA TT REF …"). Ask the user whose card it is. If it's actually one of the 4 cards, convert it to a transfer and add the last 4 digits to `EnbdParser::detectCreditCardFromNarrations()`.
+- **`unidentified-card`:** an NBD card payment to a card that isn't in Firefly ("card ending 1234"), or with no card number at all ("RMA TT REF …"). Ask the user whose card it is. If it's actually one of the 4 cards, convert it to a transfer and add the last 4 digits to `bank_import.card_map` in `config/personal.php` (local, not in git).
 - **Investment withdrawals** (e.g. Baraka) are money moved, not income. Tag `investment-withdrawal`.
 
 **Done when:** each file's dry run and real run agree, there are 0 failures, and every `check` line has been resolved with the user.

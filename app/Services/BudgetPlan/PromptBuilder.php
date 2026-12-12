@@ -53,15 +53,15 @@ When categorizing transactions, use these categories and merchant mappings:
 | Personal Transfers | Transfers to family/friends — identify mandatory vs one-off |
 | Rent | Cheque Payment, housing-related |
 | Utilities | e& Digital App, SEWA (Shj Elec Water Auth), internet/mobile |
-| Groceries | Noon Minutes, Amazon Grocery, Carrefour, Nesto, Gala, Safeer, supermarkets. Also includes partner's hygiene/personal care products. |
+| Groceries | Noon Minutes, Amazon Grocery, Carrefour, Nesto, Gala, Safeer, supermarkets. Also includes household hygiene/personal care products. |
 | Food Delivery | talabat.com, Wolt, delivery service subscriptions (talabat pro) |
 | Dining Out | Restaurants, cafes, coffee shops (Black Tap, Trio Cafe, Paul, Tim Hortons, Caesars, Lake Tea, Filli, etc.) |
 | Business Tools | HighLevel, Google Workspace, AWS EMEA, Envato, professional SaaS |
 | Personal Subscriptions | APPLE.COM/BILL, Netflix, Spotify, OpenAI ChatGPT, Google One, PlayStation Network, noon one |
 | Education | Preply, UWORLD, courses, exam prep |
 | Transportation | Fuel (ADNOC, ENOC, Emarat, Al Maha), taxis (Careem, Union, Yandex), parking |
-| Fitness | Gym (2 people = ~AED 400/month total) |
-| Donations | Charity, Charity |
+| Fitness | Gyms, sports clubs, fitness classes |
+| Donations | Charities, crowdfunding donations |
 | Shopping | Amazon.ae, clothing (Pull and Bear, Shein), electronics (Laam Technologies), AliExpress, Temu, Sephora |
 | Activities/Outings | Museums (Louvre), events (platinumlist), game purchases (Epic/Riot), amusement parks |
 | Medical | Pharmacies, doctor visits, hospitals |
@@ -78,7 +78,7 @@ When making Firefly III setup recommendations, use these concepts correctly:
 - **Subscriptions (Bills)**: For auto-charged services. Matched via Rules, NOT the bill's `match` field. Bill `match` must be `MIGRATED_TO_RULES`. Rules must use `strict = true` (AND logic). Each rule needs: `description_contains` trigger + `amount_more`/`amount_less` triggers + `link_to_bill` action.
 - **Recurring Transactions**: For payments the user makes themselves on a schedule (rent, family transfers, gym, donations). NOT for subscriptions.
 - **Piggy Banks**: For savings goals or large periodic payments (e.g. rent fund). Linked to accounts.
-- **APPLE.COM/BILL note**: This single merchant contains MULTIPLE subscriptions (e.g. iCloud Personal, iCloud Partner, YouTube Premium). Differentiate by amount range, not description.
+- **APPLE.COM/BILL note**: This single merchant contains MULTIPLE subscriptions (e.g. iCloud Personal, iCloud Family, YouTube Premium). Differentiate by amount range, not description.
 
 ## Output Format
 

@@ -26,15 +26,6 @@ class BudgetPlanController extends Controller
         ['key' => 'fab',     'label' => 'FAB CC',     'account_id' => 51],
     ];
 
-    private const array FIXED_OBLIGATIONS = [
-        ['key' => 'dad_transfer', 'label' => 'Transfer to Dad (Family Member)', 'amount' => '0.00'],
-        ['key' => 'rent_fund',    'label' => 'Rent Fund share (quarterly rent 0)', 'amount' => '0.00'],
-        ['key' => 'car_loan',     'label' => 'Car loan installment', 'amount' => '0.00'],
-        ['key' => 'referral',     'label' => 'Referral commission (Referral Partner, irregular)', 'amount' => '0.00'],
-        ['key' => 'donations',    'label' => 'Donations (Charity)', 'amount' => '0.00'],
-        ['key' => 'gym',    'label' => 'Gym (2 people)', 'amount' => '0.00'],
-    ];
-
     private const int EMIRATES_NBD_ACCOUNT_ID = 1;
 
     /** Sub-folders of storage/budget-plans, in display order. Files are named YYYY-MM_TITLE.md. */
@@ -72,7 +63,7 @@ class BudgetPlanController extends Controller
     public function create(): Factory|\Illuminate\Contracts\View\View
     {
         $subTitle      = 'Create New Budget Plan';
-        $defaultSalary = 0;
+        $defaultSalary = (float) config('personal.budget_plan.salary', 0);
         $defaultStart  = Carbon::now()->subMonths(3)->format('Y-m-d');
         $defaultEnd    = Carbon::now()->format('Y-m-d');
         $geminiReady   = '' !== (string) config('gemini.api_key');
@@ -103,7 +94,7 @@ class BudgetPlanController extends Controller
             ]);
         }
 
-        $fixedObligations = array_map(fn (array $ob) => array_merge($ob, ['status' => 'active']), self::FIXED_OBLIGATIONS);
+        $fixedObligations = array_map(fn (array $ob) => array_merge($ob, ['status' => 'active']), (array) config('personal.budget_plan.fixed_obligations', []));
 
         $defaultBudgetPeriodStart = Carbon::now()->format('Y-m-d');
         $defaultBudgetPeriodEnd   = Carbon::now()->addDays(31)->format('Y-m-d');

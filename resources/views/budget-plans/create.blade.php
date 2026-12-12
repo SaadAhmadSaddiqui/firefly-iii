@@ -194,7 +194,7 @@
                     <div class="card-header"><h3 class="card-title"><span class="bi bi-bullseye"></span> Goals &amp; instructions</h3></div>
                     <div class="card-body">
                         <p class="text-muted">Describe your goals for the month in your own words. Be as specific as you like.</p>
-                        <textarea class="form-control" id="goals" name="goals" rows="8" placeholder="E.g. Livable but disciplined month. Start saving for Country A in March, keep a buffer for car costs…">{{ old('goals', '') }}</textarea>
+                        <textarea class="form-control" id="goals" name="goals" rows="8" placeholder="E.g. Livable but disciplined month. Start saving for a trip in March, keep a buffer for car costs…">{{ old('goals', '') }}</textarea>
                     </div>
                 </div>
             </div>

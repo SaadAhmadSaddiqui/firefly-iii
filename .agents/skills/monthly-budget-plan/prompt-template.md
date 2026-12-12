@@ -36,12 +36,8 @@ List any payments that already went through today (deduct from balance):
 
 ## Fixed Monthly Obligations (confirm or update)
 
-- Dad transfer: AED X (mandatory) — [YES still active / NO stopped]
-- Rent Fund piggy: AED ~0 toward the next quarterly AED 0 — [on track / behind by AED ___]
-- Car loan installment: AED [exact amount] (from Dec 2026)
-- Referral commission (Referral Partner): AED ~300 — [due this month / not this month]
-- Donations (Charity): AED ~280 — [CAN pause this month / CANNOT pause]
-- Gym (2 people): AED ~394 — [Still active / Cancelled]
+For each fixed payment listed in PERSONAL.md (family support, rent fund, loans, gym, donations…):
+- [Payment]: AED [amount] — [still active / changed to AED ___ / stopped]
 
 ## Subscription Changes
 

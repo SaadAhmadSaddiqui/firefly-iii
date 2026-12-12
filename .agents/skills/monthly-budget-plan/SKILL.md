@@ -31,7 +31,7 @@ Follow [IMPORT.md](IMPORT.md).
 
 Assign exactly one budget to every withdrawal in the period. In order:
 
-1. Budgets your existing rules already set (Talabat, Gym, subscriptions) stand.
+1. Budgets your existing rules already set (food delivery, gym, subscriptions) stand.
 2. **History match:** normalize the destination account name and take the budget it has most often had before the period.
 3. New merchants: classify by name, location and currency, and web-search cryptic descriptors. Mark each one with a confidence (high / medium / low) and a one-line reason.
 4. Gather what you cannot resolve into a short numbered **question list**. Ask once, with date, amount, card and merchant for each.
@@ -56,28 +56,16 @@ Save to `storage/budget-plans/monthly/YYYY-MM_<MONTH>_BUDGET.md` (e.g. `2026-12_
 The plan ends with a checklist: budget limits, subscriptions, recurring transactions, piggy banks. After the user approves it, apply it yourself. Mechanics are in [FIREFLY.md](FIREFLY.md).
 **Done when:** each checklist item is applied, or explicitly left for the user, and you've confirmed it in the DB.
 
-## Key facts (as of Nov 2026, confirm drift in step 4)
+## Key facts
 
-| Fact | Value |
-|---|---|
-| Currency / timezone | AED / Asia/Dubai |
-| Asset accounts | See PERSONAL.md (local) |
-| Salary | See PERSONAL.md (local) |
-| Other income | See PERSONAL.md (local) |
-| Dad | See PERSONAL.md (local) |
-| Rent | See PERSONAL.md (local) |
-| Car loan | See PERSONAL.md (local) |
-| Partner | See PERSONAL.md (local) |
-| Sibling | See PERSONAL.md (local) |
-| Fixed-ish | See PERSONAL.md (local) |
-| Goals | See PERSONAL.md (local) |
+The user's accounts, income, fixed payments, people and goals are in [PERSONAL.md](PERSONAL.md), which is kept out of git. Read it before step 3, and confirm drift in step 4. If it's missing, ask the user for those facts and save them there, never in a tracked file.
 
 ## Lessons (baked-in corrections)
 
 1. The balance the user states already includes salary. The next salary belongs to next month.
 2. Treat cash on hand as buffer, never as spending money.
 3. Ask about paused, cancelled and new subscriptions every time. Charges drift (ChatGPT went 80 → 400). Short-drama app passes and mobile-game buys are `one-off`, never subscriptions.
-4. Settle credit cards first and ask about payments already made today. FAB has charged late fees twice (Sep and Nov 2026), so always put the FAB due date in the cash-flow calendar.
+4. Settle credit cards first and ask about payments already made today. Missed due dates have cost late fees before, so always put every card's due date in the cash-flow calendar.
 5. A subscription is a Bill linked by a strict Rule. A payment the user makes themselves is a Recurring Transaction. Details are in [FIREFLY.md](FIREFLY.md).
-6. APPLE.COM/BILL covers several services (iCloud personal / partner, YouTube Premium, Apple Developer yearly ~387). Tell them apart by amount.
+6. APPLE.COM/BILL covers several services (iCloud plans, YouTube Premium, Apple Developer yearly). Tell them apart by amount.
 7. Report everyday spending separately from one-offs (car, rent, renewals, trips). The user judges the month by the everyday number.

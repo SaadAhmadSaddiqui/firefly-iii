@@ -62,7 +62,7 @@ class EnbdParser
 
     /**
      * A masked card number as a whole word: 6-digit BIN, masked middle, last 4 ("400000******1234",
-     * "CC NO.-510000******0009"). Bank reference numbers like "…B123456****7890" don't match.
+     * "CC NO.-510000******5678"). Bank reference numbers like "…B123456****7890" don't match.
      */
     private const string MASKED_CARD = '/\b\d{6}\*{4,8}(\d{4})\b/';
 
@@ -312,17 +312,8 @@ class EnbdParser
 
     private function detectCreditCardFromNarrations(array $narrations, string $subtitle): ?string
     {
-        // Last 4 digits as they appear in Emirates NBD payment narrations.
-        $cardMap = [
-            '0000' => 'Mashreq Cashback Card',
-            '0000' => 'Mashreq Cashback Card',
-            '0000' => 'FAB Cashback Card',
-            '0000' => 'FAB Cashback Card', // replacement FAB card (2026)
-            '0000' => 'Emirates Islamic RTA Credit Card',
-            '0000' => 'FAB Travel Card',
-            '0000' => 'ADCB 365 Cashback Card',
-            '0000' => 'ADCB 365 Cashback Card',
-        ];
+        // Last 4 digits => Firefly account name, kept in config/personal.php (not in git).
+        $cardMap = (array) config('personal.bank_import.card_map', []);
 
         if (0 < (int) preg_match_all(self::MASKED_CARD, implode(' ', $narrations), $matches)) {
             foreach ($matches[1] as $lastDigits) {
