@@ -192,7 +192,7 @@ class EnbdParser
         $refNumber   = $txn['referenceNumber'] ?? $txn['bookingReference'] ?? '';
 
         // ENBD sometimes nests amount/exchangeRate as {source, parsedValue} objects.
-        // Casting those arrays to float yields 1 — which turned the AED 0 rent
+        // Casting those arrays to float yields 1 — which turned a large rent
         // cheque into "Cheque Clearing — AED 1.00".
         $foreignAmount   = null;
         $foreignCurrency = null;

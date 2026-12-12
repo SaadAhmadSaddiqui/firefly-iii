@@ -30,7 +30,7 @@ List any payments that already went through today (deduct from balance):
 
 ## Large Upcoming Obligations This Period
 
-- [e.g., Quarterly rent AED 0 due in March]
+- [e.g., Quarterly rent AED [amount] due in March]
 - [e.g., Car insurance AED 3,000 due next week]
 - [or "None beyond the usual"]
 
