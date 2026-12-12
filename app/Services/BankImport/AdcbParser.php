@@ -22,7 +22,8 @@ class AdcbParser
     private array $skipped = [];
 
     private const ROW_PATTERN    = '/^\s*(\d{2}\/\d{2}\/\d{4})\s+(.+?)\s+(DR|CR)\b(.*)$/';
-    private const AMOUNT_PATTERN = '/(?<![\d\/.])\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?(?![\d\/])/';
+    // Statements print large amounts both with and without thousands separators (1,481.35 / 1481.35).
+    private const AMOUNT_PATTERN = '/(?<![\d\/.])(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?(?![\d\/])/';
 
     public function __construct()
     {
