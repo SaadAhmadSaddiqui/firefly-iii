@@ -51,8 +51,8 @@ final class BudgetFormStoreRequest extends FormRequest
             'name'               => $this->convertString('name'),
             'active'             => $this->boolean('active'),
             'include_in_charts'  => $this->boolean('include_in_charts'),
-            'auto_budget_type'   => $this->convertInteger('auto_budget_type'),
-            'currency_id'        => $this->convertInteger('auto_budget_currency_id'),
+            'auto_budget_type'   => $this->convertIntegerPost('auto_budget_type'),
+            'currency_id'        => $this->convertIntegerPost('auto_budget_currency_id'),
             'auto_budget_amount' => $this->convertString('auto_budget_amount'),
             'auto_budget_period' => $this->convertString('auto_budget_period'),
         ];
