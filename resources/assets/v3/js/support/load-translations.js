@@ -23,8 +23,8 @@ import HttpBackend from "i18next-http-backend";
 
 let loading;
 
-function loadTranslations(language, locale) {
-    const languages = [...new Set([language, locale, "en-US"])];
+function loadTranslations(language) {
+    const languages = [...new Set([language, "en-US"])];
     loading ??= i18next.use(HttpBackend).init({
         supportedLngs: languages,
         load: "all",

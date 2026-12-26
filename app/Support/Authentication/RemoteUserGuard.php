@@ -47,7 +47,7 @@ final class RemoteUserGuard implements Guard
      * Create a new authentication guard.
      */
     public function __construct(
-        private UserProvider $provider
+        private UserProvider $provider,
     ) {
         Log::debug(sprintf('Created RemoteUserGuard for %s "%s"', app()->get('request')?->getMethod(), app()->get('request')?->getRequestUri()));
     }
@@ -76,7 +76,7 @@ final class RemoteUserGuard implements Guard
         }
 
         // test value for development
-        // $userID = 'james@firefly-iii.org';
+        // $userID = 'jàmes@firefly-iii.org';
 
         if (null === $userID || '' === $userID) {
             Log::error(sprintf('No user in header "%s".', $header));
@@ -143,11 +143,16 @@ final class RemoteUserGuard implements Guard
      * @SuppressWarnings("PHPMD.ShortMethodName")
      */
     #[Override]
-    public function id(): int|string|null
+    public function id(): ?int
     {
         // Log::debug(sprintf('Now at %s', __METHOD__));
+        if (null === $this->user) {
+            Log::debug('User is NULL');
 
-        return $this->user?->id;
+            return null;
+        }
+
+        return (int) $this->user->id;
     }
 
     #[Override]

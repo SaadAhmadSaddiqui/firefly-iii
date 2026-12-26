@@ -30,6 +30,7 @@ use FireflyIII\Helpers\Collector\GroupCollectorInterface;
 use FireflyIII\Http\Controllers\Controller;
 use FireflyIII\Models\Account;
 use FireflyIII\Repositories\Account\AccountRepositoryInterface;
+use FireflyIII\Support\Facades\Navigation;
 use FireflyIII\Support\Facades\Preferences;
 use FireflyIII\Support\Facades\Steam;
 use FireflyIII\Support\Http\Controllers\PeriodOverview;
@@ -82,12 +83,8 @@ final class ShowController extends Controller
      * @throws FireflyException
      * @throws NotFoundExceptionInterface
      */
-    public function show(
-        Request $request,
-        Account $account,
-        ?Carbon $start = null,
-        ?Carbon $end = null
-    ): Factory|\Illuminate\Contracts\View\View|Redirector|RedirectResponse {
+    public function show(Request $request, Account $account, ?Carbon $start = null, ?Carbon $end = null): Factory|\Illuminate\Contracts\View\View|Redirector|RedirectResponse
+    {
         if (0 === $account->id) {
             throw new NotFoundHttpException();
         }
@@ -96,9 +93,13 @@ final class ShowController extends Controller
         if (!$this->isEditableAccount($account)) {
             return $this->redirectAccountToAccount($account);
         }
-
-        $start ??= session('start');
-        $end   ??= session('end');
+        $viewRange        = Navigation::getViewRange(true);
+        if (null === $start) {
+            $start = Navigation::startOfPeriod(now(), $viewRange);
+        }
+        if (null === $end) {
+            $end = Navigation::endOfPeriod($start, $viewRange);
+        }
 
         /** @var Carbon $start */
         /** @var Carbon $end */
@@ -136,14 +137,7 @@ final class ShowController extends Controller
 
         /** @var GroupCollectorInterface $collector */
         $collector        = app(GroupCollectorInterface::class);
-        $collector
-            ->setAccounts(new Collection()->push($account))
-            ->setLimit($pageSize)
-            ->setPage($page)
-            ->withAttachmentInformation()
-            ->withAPIInformation()
-            ->setRange($start, $end)
-        ;
+        $collector->setAccounts(new Collection()->push($account))->setLimit($pageSize)->setPage($page)->withAttachmentInformation()->withAPIInformation()->setRange($start, $end);
         // this search will not include transaction groups where this asset account (or liability)
         // is just part of ONE of the journals. To force this:
         $collector->setExpandGroupSearch(true);
@@ -213,14 +207,7 @@ final class ShowController extends Controller
 
         /** @var GroupCollectorInterface $collector */
         $collector    = app(GroupCollectorInterface::class);
-        $collector
-            ->setAccounts(new Collection()->push($account))
-            ->withAttachmentInformation()
-            ->withAPIInformation()
-            ->setLimit($pageSize)
-            ->setPage($page)
-            ->withAccountInformation()
-        ;
+        $collector->setAccounts(new Collection()->push($account))->withAttachmentInformation()->withAPIInformation()->setLimit($pageSize)->setPage($page)->withAccountInformation();
 
         // this search will not include transaction groups where this asset account (or liability)
         // is just part of ONE of the journals. To force this:

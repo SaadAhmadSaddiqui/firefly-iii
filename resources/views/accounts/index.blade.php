@@ -15,9 +15,15 @@
                 </div>
             </div>
         </template>
+        <template x-if="false === loadingPage && 0 === count && true === active">
+            <div>
+                <x-empty-page :route="route('accounts.create', [$objectType])" type="accounts" :object-type="$objectType" />
+            </div>
+        </template>
+        <template x-if="false === loadingPage && 0 !== count">
         <template x-for="(data, tableId) in groupedObjects" :key="tableId">
-            <div class="col-lg-12 col-md-12 col-sm-12 data-holder mb-2">
-                <div class="card" :id="'account-index-{{ $objectType }}-' + tableId">
+                <div class="col-lg-12 col-md-12 col-sm-12 data-holder mb-2">
+                <div class="card accounts-card"  :data-group="tableId" data-type="{{ $objectType }}" :id="'account-index-{{ $objectType }}-' + tableId">
                     <div class="card-header">
                         <div class="row">
                             <div class="col">
@@ -29,10 +35,17 @@
                                 </template>
                             </div>
                                 <div class="col text-end" role="group">
-                                    <a href="{{ route('accounts.create', [$objectType]) . '?_from=' . urlencode($FF3_FROM) }}" class="btn btn-sm btn-outline-success">
+                                    <div class="btn-group" role="group">
+                                    <a :href="'{{ route('accounts.create', [$objectType]) . '?_from=' . urlencode($FF3_FROM) }}&amp;object_group_id=' + data.object_group_id" class="btn btn-sm btn-outline-success">
                                         <span class="bi bi-plus-circle"></span> {{ __('firefly.make_new_'. $objectType . '_account') }}
                                     </a>
+                                    </div>
+                            <button type="button" class="btn btn-tool collapse-button" data-lte-toggle="card-collapse" aria-label="Collapse card">
+                                <em data-lte-icon="expand" class="bi bi-plus-lg"></em>
+                                <em data-lte-icon="collapse" class="bi bi-dash-lg"></em>
+                            </button>
                                 </div>
+
                         </div>
                     </div>
                     <div class="card-body p-0">
@@ -440,17 +453,19 @@
                         </p>
                         <x-elements.alpine.page-navigation />
                     </div>
-                    <x-elements.card-footer-with-menu
-                        :route="route('accounts.create', $objectType) . '?_from=' . urlencode($FF3_FROM)"
-                        :linkTitle="__('firefly.make_new_'. $objectType . '_account')"/>
+                    <div class="card-footer">
+                        <div class="col text-end">
+                            <a :href="'{{ route('accounts.create', [$objectType]) . '?_from=' . urlencode($FF3_FROM) }}&amp;object_group_id=' + data.object_group_id" class="btn btn-sm btn-outline-success">
+                                <span class="bi bi-plus-circle"></span> {{ __('firefly.make_new_'. $objectType . '_account') }}
+                            </a>
+                        </div>
+                    </div>
+
                 </div>
             </div>
         </template>
-
-        <template x-if="0 === groupedObjects.length && true === active && false === loadingPage && false === sortableTable.isFiltering">
-            <x-empty-page :route="route('accounts.create', [$objectType]) . '?_from=' . urlencode($FF3_FROM)"
-                          type="accounts" :object-type="$objectType"/>
         </template>
+
         <template x-if="0 === groupedObjects.length && true === active">
             <p class="text-center"><small>
                     <em>

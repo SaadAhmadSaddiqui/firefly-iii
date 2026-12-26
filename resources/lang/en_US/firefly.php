@@ -130,7 +130,7 @@ return [
     'user_id_is'                                          => 'Your user id is <strong>:user</strong>',
     'field_supports_markdown'                             => 'This field supports <a href="https://en.support.wordpress.com/markdown-quick-reference/">Markdown</a>.',
     'need_more_help'                                      => 'If you need more help using Firefly III, please <a href="https://github.com/firefly-iii/firefly-iii/issues">open a ticket on Github</a>.',
-    'reenable_intro_text'                                 => 'You can also re-enable <a href="#" id="reenableGuidance">the introduction guidance</a>.',
+    'reenable_intro_text'                                 => 'You can also re-enable <a href="#" id="enable_guidance">the introduction guidance</a>.',
     'intro_boxes_after_refresh'                           => 'The introduction boxes will reappear when you refresh the page.',
     'show_all_no_filter'                                  => 'Show all transactions without grouping them by date.',
     'expenses_by_category'                                => 'Expenses by category',
@@ -187,6 +187,7 @@ return [
     'journals_in_period_for_account_js'                   => 'All transactions for account {title} between {start} and {end}',
     'transferred'                                         => 'Transferred',
     'all_withdrawal'                                      => 'All expenses',
+    'all_all'                                             => 'All transactions',
     'all_transactions'                                    => 'All transactions',
     'title_withdrawal_between'                            => 'All expenses between :start and :end',
     'title_all_between'                                   => 'All transactions between :start and :end',
@@ -250,6 +251,16 @@ return [
     'bad_date_transaction'                                => 'Firefly III has detected you have transactions from before the year 1970. Please correct these transactions at your earliest convenience.',
     'anonymous_warning_on'                                => 'For your privacy, all amounts are now displayed as "zero". Warning: text input boxes may still show the original amounts!',
     'anonymous_warning_off'                               => 'Amounts will be visible again. Please be mindful of your surroundings.',
+
+    // Settings:
+    'dashboard_account_chart'                             => 'Show account chart',
+    'dashboard_budget_chart'                              => 'Show budget chart',
+    'dashboard_sankey_chart'                              => 'Show sankey chart',
+    'dashboard_piggy_banks'                               => 'Show list of piggy banks',
+    'dashboard_category_chart'                            => 'Show category chart',
+    'dashboard_expense_account_chart'                     => 'Show expense account chart',
+    'dashboard_revenue_account_chart'                     => 'Show revenue account chart',
+    'dashboard_subscriptions'                             => 'Show list of unpaid subscriptions',
 
     // Webhooks
     'webhooks'                                            => 'Webhooks',
@@ -1568,6 +1579,7 @@ return [
     'mfa_backup_codes_post_title'                         => 'Multi-factor authentication backup codes',
 
     // profile:
+    'email_not_changed'                                   => 'You did not change your email address.',
     'manage_mfa_settings'                                 => 'Manage multi-factor authentication settings',
     'purge_data_title'                                    => 'Purge data from Firefly III',
     'purge_data_expl'                                     => '"Purging" means "deleting that which is already deleted". In normal circumstances, Firefly III deletes nothing permanently. It just hides it. The button below deletes all of these previously "deleted" records FOREVER.',
@@ -1647,8 +1659,8 @@ return [
     'regenerate_command_line_token'                       => 'Regenerate command line token',
     'token_regenerated'                                   => 'A new command line token was generated',
     'change_your_email'                                   => 'Change your email address',
-    'email_not_changed'                                   => 'The new email address matches your current email address.',
     'email_changed'                                       => 'Your email address has changed.',
+    'confirm_email_change_intro'                          => 'To confirm your newly changed email address, enter your password. Then, you can login using your new email address.',
     'email_verification'                                  => 'An email message will be sent to your old AND new email address. For security purposes, you will not be able to log in until you verify your new email address. If you are unsure if your installation is capable of sending email, please do not use this feature. If you are an administrator, you can test this in the <a href="settings">settings</a>.',
     'email_changed_logout'                                => 'Until you verify your email address, you cannot login.',
     'login_with_new_email'                                => 'You can now login with your new email address.',
@@ -2615,6 +2627,7 @@ return [
     'invited_user_mail'                                   => 'Email address',
     'invite_user'                                         => 'Invite user',
     'user_is_invited'                                     => 'Email address ":address" was invited to Firefly III',
+    'cannot_invite_user'                                  => 'Email address ":address" cannot be invited to Firefly III',
     'administration'                                      => 'Administration',
     'system_settings'                                     => 'System settings',
     'code_already_used'                                   => 'Invite code has been used',
@@ -2867,10 +2880,10 @@ return [
     'no_piggies_intro_default'                            => 'You have no piggy banks yet. You can create piggy banks to divide your savings and keep track of what you\'re saving up for.',
     'no_piggies_imperative_default'                       => 'Do you have things you\'re saving money for? Create a piggy bank and keep track:',
     'no_piggies_create_default'                           => 'Create a new piggy bank',
-    'no_bills_title_default'                              => 'Let\'s create a subscription!',
-    'no_bills_intro_default'                              => 'You have no subscriptions yet. You can create subscriptions to keep track of regular expenses, like your rent or insurance.',
-    'no_bills_imperative_default'                         => 'Do you have such regular subscriptions? Create a subscription and keep track of your payments:',
-    'no_bills_create_default'                             => 'Create a subscription',
+    'no_subscriptions_title_default'                      => 'Let\'s create a subscription!',
+    'no_subscriptions_intro_default'                      => 'You have no subscriptions yet. You can create subscriptions to keep track of regular expenses, like your rent or insurance.',
+    'no_subscriptions_imperative_default'                 => 'Do you have such regular subscriptions? Create a subscription and keep track of your payments:',
+    'no_subscriptions_create_default'                     => 'Create a subscription',
 
     // recurring transactions
     'recurrence_max_count'                                => 'This recurring transactions will be created at most :max time(s), and has been created :count time(s) already.',

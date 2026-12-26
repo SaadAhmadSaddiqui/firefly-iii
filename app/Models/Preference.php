@@ -29,11 +29,32 @@ use FireflyIII\User;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
+use function Safe\preg_replace;
+
 /**
- * @property mixed $data
+ * @property mixed       $data
+ * @property int         $id
+ * @property null|Carbon $created_at
+ * @property null|Carbon $updated_at
+ * @property int         $user_id
+ * @property null|int    $user_group_id
+ * @property string      $name
+ * @property User        $user
+ *
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Preference newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Preference newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Preference query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Preference whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Preference whereData($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Preference whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Preference whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Preference whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Preference whereUserGroupId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Preference whereUserId($value)
  */
 final class Preference extends Model
 {
@@ -42,6 +63,14 @@ final class Preference extends Model
 
     #[Override]
     protected $fillable = ['user_id', 'data', 'name', 'user_group_id'];
+
+    public static function normalizeName(string $name): string
+    {
+        // remove non-asci characters, lowercase, trim.
+        $name = preg_replace('/[^A-Za-z0-9_\-\.]/', '', $name);
+
+        return strtolower(trim($name));
+    }
 
     /**
      * Route binder. Converts the key in the URL to the specified object (or throw 404).
@@ -65,6 +94,8 @@ final class Preference extends Model
             /** @var null|Preference $preference */
             $preference  = null;
             $items       = config('firefly.admin_specific_prefs');
+            $value       = self::normalizeName($value);
+
             if (null !== $userGroupId && in_array($value, $items, true)) {
                 // find a preference with a specific user_group_id
                 $preference = $user->preferences()->where('user_group_id', $userGroupId)->where('name', $value)->first();

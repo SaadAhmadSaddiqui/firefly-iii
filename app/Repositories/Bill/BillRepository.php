@@ -135,6 +135,8 @@ final class BillRepository implements BillRepositoryInterface, UserGroupInterfac
     #[Override]
     public function find(int $billId): ?Bill
     {
+        $billId = clamp($billId, 0, 2_147_483_647);
+
         /** @var null|Bill */
         return $this->user->bills()->find($billId);
     }
@@ -465,11 +467,7 @@ final class BillRepository implements BillRepositoryInterface, UserGroupInterfac
     #[Override]
     public function getRulesForBills(Collection $collection): array
     {
-        $rules  = $this->user->rules()
-            ->leftJoin('rule_actions', 'rule_actions.rule_id', '=', 'rules.id')
-            ->where('rule_actions.action_type', 'link_to_bill')
-            ->get(['rules.id', 'rules.title', 'rule_actions.action_value', 'rules.active'])
-        ;
+        $rules  = $this->user->rules()->leftJoin('rule_actions', 'rule_actions.rule_id', '=', 'rules.id')->where('rule_actions.action_type', 'link_to_bill')->get(['rules.id', 'rules.title', 'rule_actions.action_value', 'rules.active']);
         $array  = [];
 
         /** @var Rule $rule */
@@ -540,6 +538,16 @@ final class BillRepository implements BillRepositoryInterface, UserGroupInterfac
         }
 
         return $result;
+    }
+
+    public function groupSearchSubscription(string $query, int $limit): Collection
+    {
+        return $this->userGroup->bills()
+            ->orderBy('name', 'ASC')
+            ->whereLike('name', sprintf('%%%s%%', $query))
+            ->take($limit)
+            ->get()
+        ;
     }
 
     /**

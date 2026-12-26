@@ -91,7 +91,7 @@ final class AccountController extends Controller
         $date->endOfDay();
 
         $return                                                                    = [];
-        $result                                                                    = $this->repository->searchAccount((string) $query, $types, $limit);
+        $result                                                                    = $this->repository->groupSearchAccount((string) $query, $types, $limit);
         $allBalances                                                               = Steam::accountsBalancesOptimized($result, $date, $this->primaryCurrency, $this->convertToPrimary);
 
         /** @var Account $account */
@@ -99,7 +99,7 @@ final class AccountController extends Controller
             $nameWithBalance = $account->name;
             $currency        = $this->repository->getAccountCurrency($account) ?? $this->primaryCurrency;
             $useCurrency     = $currency;
-            if (in_array($account->accountType->type, $this->balanceTypes, strict: true)) {
+            if (in_array(needle: $account->accountType->type, haystack: $this->balanceTypes, strict: true)) {
                 // this one is correct.
                 Log::debug(sprintf('accounts: Call finalAccountBalance with date/time "%s"', $date->toIso8601String()));
                 $balance         = $allBalances[$account->id] ?? [];
@@ -127,15 +127,6 @@ final class AccountController extends Controller
                 'account_currency_decimal_places' => $currency->decimal_places,
             ];
         }
-
-        // custom order.
-        //        usort($return, static function (array $left, array $right): int {
-        //            $order = [AccountTypeEnum::ASSET->value, AccountTypeEnum::REVENUE->value, AccountTypeEnum::EXPENSE->value];
-        //            $posA  = (int) array_search($left['type'], $order, true);
-        //            $posB  = (int) array_search($right['type'], $order, true);
-        //
-        //            return $posA - $posB;
-        //        });
 
         return response()->api($return);
     }

@@ -51,12 +51,13 @@ let index = function () {
         objectType: "invalid",
         i18next: null,
         anonymous: false,
-        loadingPage: false,
+        loadingPage: true,
         convertToPrimary: false,
         active: true,
         sums: {},
         debts: {},
         differences: {},
+        count: 0,
         reservedAccounts: null,
 
         // grouped objects per object group.
@@ -67,6 +68,7 @@ let index = function () {
         defaultSortColumns: { main: "order" },
         defaultSortDirections: { main: "asc" },
         defaultPages: { main: 1 },
+        defaultFilters: {},
         pageNavUrl: "./accounts/",
         filter: {},
 
@@ -98,6 +100,19 @@ let index = function () {
             this.pageNavUrl = "./accounts/" + this.objectType;
             this.active = "inactive-accounts" !== address[address.length - 2];
 
+            // basic count for empty page thing.
+            new Get()
+                .list({
+                    type: this.objectType,
+                    limit: 1,
+                    page: 1,
+                })
+                .then((response) => {
+                    this.count = response.data.data.length;
+                    // the tables only render once count is known, so (re)attach the column grips here too.
+                    this.$nextTick(() => this.refreshAccountTables());
+                });
+
             this.initFromLocalStorage();
             this.initFromQueryParams();
 
@@ -105,7 +120,7 @@ let index = function () {
             document.addEventListener("sortable-table-sort-change", this.respondToSortChange.bind(this));
 
             // respond to drag and drop.
-            getVariable("listPageSize").then((listPageSize) => {
+            getVariable("listpagesize").then((listPageSize) => {
                 this.listPageSize = listPageSize;
                 this.downloadObjects(null);
                 document.addEventListener("firefly-iii-drag-complete", (e) => {
@@ -123,6 +138,7 @@ let index = function () {
                             }
                         }
                     }
+                    this.loadingPage = false;
                 });
             });
         },
@@ -209,12 +225,19 @@ let index = function () {
                 this.debts = {};
                 this.differences = {};
 
+                const defaultFilters = Alpine.raw(this.defaultFilters);
+                let filter = JSON.parse(JSON.stringify(this.filter))["main"] ?? {};
+
+                if (Object.hasOwn(defaultFilters, "ungrouped")) {
+                    filter = defaultFilters.ungrouped ?? {};
+                }
+
                 // the sort instructions must be part of the group somehow?
                 // "main" is not the same as "ungrouped", main is the starting point.
 
                 page = 1;
                 if (null !== this.sortableTable) {
-                    page = this.sortableTable.pages["main"];
+                    page = this.sortableTable.pages["ungrouped"];
                 }
                 downloadParams = {
                     active: this.active,
@@ -223,7 +246,7 @@ let index = function () {
                     page: page, // because we download ALL.
                     type: this.objectType,
                     start: start,
-                    filter: JSON.parse(JSON.stringify(this.filter))["main"], // same.
+                    filter: filter,
                     end: end,
                 };
             }
@@ -264,6 +287,25 @@ let index = function () {
                             this.downloadObjects(tableId);
                         }
                     }
+
+                    // for "ungrouped", we know the object group id, we can at least prepare that array.
+                    if (!Object.hasOwn(downloadedObjectGroups, "ungrouped")) {
+                        let specificSort = this.getSortInstructions("ungrouped");
+                        downloadedObjectGroups["ungrouped"] = {
+                            group: "ungrouped",
+                            object_group_id: 0,
+                            sortInstructions: sort,
+                            specificSortInstructions: specificSort,
+                            differentSortInstructions: specificSort !== sort,
+                            page: page,
+                            id: 0,
+                            title: "ungrouped",
+                            order: 0,
+                            items: [],
+                            total: 0,
+                        };
+                    }
+
                     // process all accounts in this search result.
                     // console.log(
                     //     "Have " + response.data.data.length + " accounts in this search result for tableId " + tableId,
@@ -272,7 +314,10 @@ let index = function () {
                         if (Object.hasOwn(response.data.data, i)) {
                             let current = this.filterAmounts(response.data.data[i]);
                             let objectGroupTitle = current.attributes.object_group_title;
-                            let objectGroupId = parseInt(current.attributes.object_group_id);
+                            let objectGroupId =
+                                null === current.attributes.object_group_id
+                                    ? 0
+                                    : parseInt(current.attributes.object_group_id);
                             let group = "ungrouped";
 
                             if (0 !== objectGroupId && null !== objectGroupTitle) {
@@ -284,6 +329,7 @@ let index = function () {
                                 downloadedObjectGroups[group] = {
                                     group: group,
                                     sortInstructions: sort,
+                                    object_group_id: objectGroupId,
                                     specificSortInstructions: specificSort,
                                     differentSortInstructions: specificSort !== sort,
                                     id:
@@ -420,6 +466,32 @@ let index = function () {
                     tBodies.forEach((tbody) => {
                         addDrag(tbody);
                     });
+
+                    // check for collapsed cards:
+                    document.querySelectorAll(".accounts-card").forEach(function (v) {
+                        let key = v.dataset.group + v.dataset.type;
+                        let configName = "account-card-collapse-" + key;
+
+                        // also listen for close and open.
+                        v.addEventListener("collapsed.lte.card-widget", function (e) {
+                            var box = e.currentTarget;
+                            let key = box.dataset.group + box.dataset.type;
+                            let configName = "account-card-collapse-" + key;
+                            window.store.set(configName, "collapsed");
+                        });
+                        v.addEventListener("expanded.lte.card-widget", function (e) {
+                            var box = e.currentTarget;
+                            let key = box.dataset.group + box.dataset.type;
+                            let configName = "account-card-collapse-" + key;
+                            window.store.set(configName, "expanded");
+                        });
+
+                        if ("collapsed" === window.store.get(configName)) {
+                            v.classList.add("collapsed-card");
+                        }
+                    });
+
+                    this.loadingPage = false;
                     this.$nextTick(() => this.refreshAccountTables());
                 });
         },

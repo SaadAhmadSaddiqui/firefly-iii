@@ -36,6 +36,7 @@ use FireflyIII\Repositories\Budget\BudgetLimitRepositoryInterface;
 use FireflyIII\Repositories\Budget\BudgetRepositoryInterface;
 use FireflyIII\Repositories\Budget\OperationsRepositoryInterface;
 use FireflyIII\Support\Facades\Amount;
+use FireflyIII\Support\Facades\Navigation;
 use FireflyIII\Support\Facades\Steam;
 use FireflyIII\Support\Http\Api\CleansChartData;
 use FireflyIII\Support\Http\Api\ExchangeRateConverter;
@@ -93,7 +94,7 @@ final class BudgetController extends Controller
         $end     = $request->attributes->get('end');
 
         // code from FrontpageChartGenerator, but not in separate class
-        $budgets = $this->repository->getActiveBudgets();
+        $budgets = $this->repository->groupGetActiveBudgets();
         $data    = [];
 
         /** @var Budget $budget */
@@ -117,7 +118,7 @@ final class BudgetController extends Controller
         $end     = $request->attributes->get('end');
 
         // code from FrontpageChartGenerator, but not in separate class
-        $budgets = $this->repository->getActiveBudgets();
+        $budgets = $this->repository->groupGetActiveBudgets();
         $data    = [];
 
         /** @var Budget $budget */
@@ -147,14 +148,7 @@ final class BudgetController extends Controller
                     // convert and then add it.
                     $converted = $converter->convert($current->transactionCurrency, $this->primaryCurrency, $current->start_date, $current->amount);
                     $amount    = bcadd($amount, $converted);
-                    Log::debug(sprintf(
-                        'Budgeted in limit #%d: %s %s, converted to %s %s',
-                        $current->id,
-                        $current->transactionCurrency->code,
-                        $current->amount,
-                        $this->primaryCurrency->code,
-                        $converted
-                    ));
+                    Log::debug(sprintf('Budgeted in limit #%d: %s %s, converted to %s %s', $current->id, $current->transactionCurrency->code, $current->amount, $this->primaryCurrency->code, $converted));
                     Log::debug(sprintf('Set amount in limit to %s', $amount));
                 }
             }
@@ -339,12 +333,8 @@ final class BudgetController extends Controller
         // is always an array
         $return      = [];
         foreach ($rows as $row) {
-            $label    = sprintf(
-                '%s (%s - %s)',
-                $budget->name,
-                $row['start']->isoFormat($this->monthAndDayFormat),
-                $row['end']->isoFormat($this->monthAndDayFormat)
-            );
+            $label    = sprintf('%s (%s)', $budget->name, Navigation::periodTitleByRange($row['start'], $row['end']));
+
             if ($row['start']->isSameDay($start) && $row['end']->isSameDay($end)) {
                 $label = $budget->name;
             }

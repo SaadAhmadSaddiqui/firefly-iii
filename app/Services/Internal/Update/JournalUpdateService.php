@@ -44,6 +44,7 @@ use FireflyIII\Repositories\Bill\BillRepositoryInterface;
 use FireflyIII\Repositories\Budget\BudgetRepositoryInterface;
 use FireflyIII\Repositories\Category\CategoryRepositoryInterface;
 use FireflyIII\Repositories\Currency\CurrencyRepositoryInterface;
+use FireflyIII\Repositories\PeriodStatistic\PeriodStatisticRepositoryInterface;
 use FireflyIII\Repositories\TransactionGroup\TransactionGroupRepositoryInterface;
 use FireflyIII\Services\Internal\Support\JournalServiceTrait;
 use FireflyIII\Support\Facades\AppConfiguration;
@@ -216,10 +217,7 @@ final class JournalUpdateService
             $this->destinationTransaction = $result;
         }
         if (null === $this->destinationTransaction) {
-            throw new FireflyException(sprintf(
-                'Destination transaction for transaction group #%d could not be found.',
-                $this->transactionGroup->transaction_group_id ?? 0
-            ));
+            throw new FireflyException(sprintf('Destination transaction for transaction group #%d could not be found.', $this->transactionGroup->transaction_group_id ?? 0));
         }
 
         return $this->destinationTransaction;
@@ -573,8 +571,8 @@ final class JournalUpdateService
                     'decimal_places'  => $recordCurrency->decimal_places,
                     'amount'          => $originalSourceAmount,
                 ],
-                ['currency_symbol' => $recordCurrency->symbol, 'decimal_places' => $recordCurrency->decimal_places, 'amount' => $value]
-            )
+                ['currency_symbol' => $recordCurrency->symbol, 'decimal_places' => $recordCurrency->decimal_places, 'amount' => $value],
+            ),
         );
     }
 
@@ -666,6 +664,14 @@ final class JournalUpdateService
                 }
 
                 $value->setTimezone(config('app.timezone'));
+
+                // if the date is set to a different day, reset statistics in both directions.
+                if (!$value->isSameDay($this->transactionJournal->date)) {
+                    $periodRepos = app(PeriodStatisticRepositoryInterface::class);
+                    $periodRepos->deleteStatisticsForMoment($value);
+                    $periodRepos->deleteStatisticsForMoment($this->transactionJournal->date);
+                }
+
                 // 2024-11-22, overrule timezone with UTC and store it as UTC.
                 if (true === AppConfiguration::get('utc', false)->data) {
                     $value->setTimezone('UTC');
@@ -690,15 +696,7 @@ final class JournalUpdateService
                 $factory->updateOrCreate($set);
             }
             $this->transactionJournal->touch();
-            event(
-                new TransactionGroupRequestsAuditLogEntry(
-                    $this->transactionJournal->user,
-                    $this->transactionJournal,
-                    sprintf('update_%s', $fieldName),
-                    $this->transactionJournal->{$fieldName},
-                    $value
-                )
-            );
+            event(new TransactionGroupRequestsAuditLogEntry($this->transactionJournal->user, $this->transactionJournal, sprintf('update_%s', $fieldName), $this->transactionJournal->{$fieldName}, $value));
 
             $this->transactionJournal->{$fieldName} = $value;
             Log::debug(sprintf('Updated %s', $fieldName));
@@ -804,8 +802,8 @@ final class JournalUpdateService
                         'currency_symbol' => $recordCurrency->symbol,
                         'decimal_places'  => $recordCurrency->decimal_places,
                         'amount'          => $value,
-                    ]
-                )
+                    ],
+                ),
             );
         }
         if ('0' === $amount) {
@@ -955,12 +953,7 @@ final class JournalUpdateService
         Log::debug('Now in updateType()');
         if ($this->hasFields(['type'])) {
             $type        = 'opening-balance' === $this->data['type'] ? 'opening balance' : $this->data['type'];
-            Log::debug(sprintf(
-                'Trying to change journal #%d from a %s to a %s.',
-                $this->transactionJournal->id,
-                $this->transactionJournal->transactionType->type,
-                $type
-            ));
+            Log::debug(sprintf('Trying to change journal #%d from a %s to a %s.', $this->transactionJournal->id, $this->transactionJournal->transactionType->type, $type));
 
             /** @var TransactionTypeFactory $typeFactory */
             $typeFactory = app(TransactionTypeFactory::class);

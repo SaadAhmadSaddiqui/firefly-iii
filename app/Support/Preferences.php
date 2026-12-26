@@ -81,7 +81,8 @@ final class Preferences
         // still needs some filtering:
         return $set->filter(static function (Preference $preference) use ($systemPreferences): bool {
             foreach ($systemPreferences as $systemPreference) {
-                if (str_starts_with(strtolower($preference->name), $systemPreference)) {
+                $name = Preference::normalizeName($preference->name);
+                if (str_starts_with($name, $systemPreference)) {
                     return false;
                 }
             }
@@ -92,19 +93,17 @@ final class Preferences
 
     public function beginsWith(User $user, string $search): Collection
     {
-        $value = sprintf('%s%%', $search);
+        $search = Preference::normalizeName($search);
+        $value  = sprintf('%s%%', $search);
 
         return Preference::query()->where('user_id', $user->id)->whereLike('name', $value)->get();
     }
 
     public function delete(string $name, bool $overrule = false): bool
     {
-        $name              = strtolower($name);
+        $name              = Preference::normalizeName($name);
         $systemPreferences = config('firefly.system_preference_keys');
-        if (
-            false === $overrule
-            && (in_array($name, $systemPreferences, true) || array_any($systemPreferences, fn (string $arrayValue) => str_starts_with($name, $arrayValue)))
-        ) {
+        if (false === $overrule && (in_array($name, $systemPreferences, true) || array_any($systemPreferences, fn (string $arrayValue) => str_starts_with($name, $arrayValue)))) {
             throw new FireflyException(sprintf('Function delete() cannot be used to delete preference "%s"', $name));
         }
         $fullName          = sprintf('preference%s%s', auth()->user()->id, $name);
@@ -118,12 +117,9 @@ final class Preferences
 
     public function deleteForUser(User $user, string $name, bool $overrule = false): bool
     {
-        $name              = strtolower($name);
+        $name              = Preference::normalizeName($name);
         $systemPreferences = config('firefly.system_preference_keys');
-        if (
-            false === $overrule
-            && (in_array($name, $systemPreferences, true) || array_any($systemPreferences, fn (string $arrayValue) => str_starts_with($name, $arrayValue)))
-        ) {
+        if (false === $overrule && (in_array($name, $systemPreferences, true) || array_any($systemPreferences, fn (string $arrayValue) => str_starts_with($name, $arrayValue)))) {
             throw new FireflyException(sprintf('Function deleteForUser() cannot be used to delete preference "%s"', $name));
         }
         $fullName          = sprintf('preference%s%s', $user->id, $name);
@@ -140,18 +136,23 @@ final class Preferences
      */
     public function findByName(string $name): Collection
     {
+        $name = Preference::normalizeName($name);
+
         return Preference::query()->where('name', $name)->get();
     }
 
     public function forget(User $user, string $name): void
     {
-        $key = sprintf('preference%s%s', $user->id, $name);
+        $name = Preference::normalizeName($name);
+        $key  = sprintf('preference%s%s', $user->id, $name);
         Cache::forget($key);
         Cache::put($key, '', 5);
     }
 
     public function get(string $name, array|bool|int|string|null $default = null, bool $overrule = false): ?Preference
     {
+        $name = Preference::normalizeName($name);
+
         /** @var null|User $user */
         $user = auth()->user();
         if (null === $user) {
@@ -167,6 +168,8 @@ final class Preferences
 
     public function getArrayForUser(User $user, array $list): array
     {
+        $list        = array_map(fn (string $value): string => Preference::normalizeName($value), $list);
+        $list        = array_unique($list);
         $result      = [];
         $preferences = Preference::query()
             ->where('user_id', $user->id)
@@ -193,6 +196,7 @@ final class Preferences
 
     public function getEncrypted(string $name, mixed $default = null): ?Preference
     {
+        $name   = Preference::normalizeName($name);
         $result = $this->get($name, $default);
         if (!$result instanceof Preference) {
             return null;
@@ -220,6 +224,7 @@ final class Preferences
 
     public function getEncryptedForUser(User $user, string $name, array|bool|int|string|null $default = null): ?Preference
     {
+        $name   = Preference::normalizeName($name);
         $result = $this->getForUser($user, $name, $default);
         if ('' === $result->data) {
             // Log::warning(sprintf('Empty encrypted preference found: "%s"', $name));
@@ -244,6 +249,7 @@ final class Preferences
 
     public function getForUser(User $user, string $name, array|bool|int|string|null $default = null, bool $overrule = false): ?Preference
     {
+        $name        = Preference::normalizeName($name);
         // Log::debug(sprintf('getForUser(#%d, "%s")', $user->id, $name));
         // don't care about user group ID, except for some specific preferences.
         $userGroupId = $this->getUserGroupId($user, $name);
@@ -279,6 +285,8 @@ final class Preferences
 
     public function getFresh(string $name, array|bool|int|string|null $default = null): ?Preference
     {
+        $name = Preference::normalizeName($name);
+
         /** @var null|User $user */
         $user = auth()->user();
         if (null === $user) {
@@ -324,12 +332,9 @@ final class Preferences
 
     public function set(string $name, array|bool|int|string|null $value, bool $overrule = false): Preference
     {
-        $name              = strtolower($name);
+        $name              = Preference::normalizeName($name);
         $systemPreferences = config('firefly.system_preference_keys');
-        if (
-            false === $overrule
-            && (in_array($name, $systemPreferences, true) || array_any($systemPreferences, fn (string $arrayValue) => str_starts_with($name, $arrayValue)))
-        ) {
+        if (false === $overrule && (in_array($name, $systemPreferences, true) || array_any($systemPreferences, fn (string $arrayValue) => str_starts_with($name, $arrayValue)))) {
             throw new FireflyException(sprintf('Function set() cannot be used to set preference "%s"', $name));
         }
 
@@ -349,12 +354,9 @@ final class Preferences
 
     public function setEncrypted(string $name, mixed $value, bool $overrule = false): Preference
     {
-        $name              = strtolower($name);
+        $name              = Preference::normalizeName($name);
         $systemPreferences = config('firefly.system_preference_keys');
-        if (
-            false === $overrule
-            && (in_array($name, $systemPreferences, true) || array_any($systemPreferences, fn (string $arrayValue) => str_starts_with($name, $arrayValue)))
-        ) {
+        if (false === $overrule && (in_array($name, $systemPreferences, true) || array_any($systemPreferences, fn (string $arrayValue) => str_starts_with($name, $arrayValue)))) {
             throw new FireflyException(sprintf('Function setEncrypted() cannot be used to set preference "%s"', $name));
         }
 
@@ -371,12 +373,9 @@ final class Preferences
 
     public function setForUser(User $user, string $name, array|bool|int|string|null $value, bool $overrule = false): Preference
     {
-        $name              = strtolower($name);
+        $name              = Preference::normalizeName($name);
         $systemPreferences = config('firefly.system_preference_keys');
-        if (
-            false === $overrule
-            && (in_array($name, $systemPreferences, true) || array_any($systemPreferences, fn (string $arrayValue) => str_starts_with($name, $arrayValue)))
-        ) {
+        if (false === $overrule && (in_array($name, $systemPreferences, true) || array_any($systemPreferences, fn (string $arrayValue) => str_starts_with($name, $arrayValue)))) {
             throw new FireflyException(sprintf('Function setForUser() cannot be used to set preference "%s"', $name));
         }
         $fullName          = sprintf('preference%s%s', $user->id, $name);

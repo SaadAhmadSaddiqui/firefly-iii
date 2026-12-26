@@ -1,9 +1,7 @@
 <?php
 
-declare(strict_types=1);
-
 /*
- * IsValidFilterInstructions.php
+ * IsValidFilterInstruction.php
  * Copyright (c) 2026 james@firefly-iii.org
  *
  * This file is part of Firefly III (https://github.com/firefly-iii).
@@ -22,6 +20,8 @@ declare(strict_types=1);
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+declare(strict_types=1);
+
 namespace FireflyIII\Rules;
 
 use Closure;
@@ -31,7 +31,7 @@ use Override;
 final class IsValidFilterInstruction implements ValidationRule
 {
     public function __construct(
-        private readonly string $class
+        private readonly string $class,
     ) {}
 
     #[Override]

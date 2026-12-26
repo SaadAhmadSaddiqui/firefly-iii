@@ -3,6 +3,143 @@
 All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
+## v6.7.24 - 2026-12-24
+
+<!-- summary: This release fixes some minor bugs, tightens security, and introduces a more configurable dashboard. -->
+
+### Added
+
+- You can disable specific charts and items on the dashboard.
+
+### Fixed
+
+- [Issue 13519](https://github.com/firefly-iii/firefly-iii/issues/13519) (Removing the first split leaves the promoted split's "Date and time" field disabled) reported by @a-johanes
+- [Issue 13521](https://github.com/firefly-iii/firefly-iii/issues/13521) (Previously populated optional transaction fields are hidden when disabled in preferences) reported by @Xorbio
+- [Issue 13526](https://github.com/firefly-iii/firefly-iii/issues/13526) (Missing translation for the invited_user attribute in user invitation validation messages) reported by @Xorbio
+- [Discussion 13527](https://github.com/orgs/firefly-iii/discussions/13527) (An empty Ungrouped group is appearing on pages that support grouping) started by @alexfulton
+- [Issue 13530](https://github.com/firefly-iii/firefly-iii/issues/13530) (Recurring transaction calendar preview shifts the first occurrence by one day when limiting repetitions) reported by @Xorbio
+- [Issue 13534](https://github.com/firefly-iii/firefly-iii/issues/13534) (Incorrect previous and next year date ranges when using the yearly view (1Y)) reported by @Xorbio
+- [Issue 13541](https://github.com/firefly-iii/firefly-iii/issues/13541) (Unsent webhook messages that failed 3 times cost one query each, on every transaction) reported by @alexdrl
+- [Issue 13542](https://github.com/firefly-iii/firefly-iii/issues/13542) (Storing a transaction does ~25 useless journal_meta selects) reported by @alexdrl
+- [PR 13543](https://github.com/firefly-iii/firefly-iii/pull/13543) (Fewer queries on the budget overview) reported by @alexdrl
+- [Issue 13557](https://github.com/firefly-iii/firefly-iii/issues/13557) (Changing the date range after paging through an account's transactions has no effect) reported by @a-johanes
+- Picking up the locale as possible language file gave some bugs in Vivaldi, reported by @erenfro. The issues are still present but at least it's only in Vivaldi :wink:
+
+### Security
+
+- Fixed an issue in MFA token validation, found by @chrispham-cyber
+- Fixed an issue in webhook timeouts, found by @Morro888
+
+## v6.7.23 - 2026-12-21
+
+<!-- summary: This release fixes some minor bugs, and tightens security. -->
+
+### Fixed
+
+- [Discussion 13491](https://github.com/orgs/firefly-iii/discussions/13491) (Missing translation keys displayed in the user interface for transactions and subscriptions) started by @Xorbio
+- [Issue 13496](https://github.com/firefly-iii/firefly-iii/issues/13496) (Sum of active and expected subscriptions reporting the count of subscriptions yet to be paid) reported by @alexfulton
+- [Issue 13499](https://github.com/firefly-iii/firefly-iii/issues/13499) (Bulk delete button is displayed and triggers a confirmation dialog even when no tags exist) reported by @Xorbio
+- [Issue 13500](https://github.com/firefly-iii/firefly-iii/issues/13500) (Filters and sorting are visually preserved but incorrectly applied after refreshing the page (F5) across multiple sections) reported by @Xorbio
+- [Issue 13501](https://github.com/firefly-iii/firefly-iii/issues/13501) (filtering for NO attachments does not work (positive case works fine)) reported by @tm-frs
+- [Issue 13502](https://github.com/firefly-iii/firefly-iii/issues/13502) (Clone and Edit button returns to home page rather than original transaction) reported by @hamiltlr
+- [Issue 13503](https://github.com/firefly-iii/firefly-iii/issues/13503) (Rules set to "When a transaction is created" are falsely triggered during editing as a block) reported by @AndreasHensel
+- [Issue 13507](https://github.com/firefly-iii/firefly-iii/issues/13507) (Untranslated localization key firefly.new_email_address in the email change form) reported by @Xorbio
+- [Issue 13508](https://github.com/firefly-iii/firefly-iii/issues/13508) (Monthly transaction summaries are not updated when moving a transaction to another month until the cache is manually cleared) reported by @Xorbio
+
+### Security
+
+- Disabled device grants, as reported by @z3r4kdev
+
+## v6.7.22 - 2026-12-19
+
+<!-- summary: This release fixes some minor bugs and security issues. -->
+
+### Fixed
+
+- [Issue 13481](https://github.com/firefly-iii/firefly-iii/issues/13481) (Expected subscription total incorrectly increases every time a column is sorted) reported by @Xorbio
+- [Issue 13482](https://github.com/firefly-iii/firefly-iii/issues/13482) (Transaction links are retained when creating a new transaction, even when "Reset form after submission" is enabled) reported by @Xorbio
+- [Issue 13483](https://github.com/firefly-iii/firefly-iii/issues/13483) (Uncategorized income is counted twice in the default financial report when no categories exist) reported by @Xorbio
+- [Issue 13485](https://github.com/firefly-iii/firefly-iii/issues/13485) (Automation rules can modify the amount of reconciled transactions without clearing their reconciled status) reported by @Xorbio
+- [Issue 13489](https://github.com/firefly-iii/firefly-iii/issues/13489) (Date filters are applied correctly but missing from the search conditions summary) reported by @Xorbio
+
+### Added
+
+- [Issue 13487](https://github.com/firefly-iii/firefly-iii/issues/13487) (Auto-fill the object group name from the "create new thing" button) reported by @NIvo172
+
+
+### Security
+
+- Fixed an issue where search terms were rendered unescaped in the search results, found by @momenbasel.
+- Fixed an issue where audit logs would render piggy bank names unescaped, found by @momenbasel.
+- Fixed the incorrect application of a sanitization function in the rule engine, found by @momenbasel.
+- Fixed invalid preference name filter application, found by Prince Ashvin Shah (@princeshahgithub)
+- The remote_user_guard doesn't correct for àccénts, found by ebadfd
+
+## v6.7.21 - 2026-12-17
+
+<!-- summary: This release fixes some minor bugs, and a security issue. -->
+
+### Fixed
+
+- [Issue 13465](https://github.com/firefly-iii/firefly-iii/issues/13465) (Reset form checkbox is not resetting form after withdrawal submission) reported by @forrest-wilson
+- [Issue 13467](https://github.com/firefly-iii/firefly-iii/issues/13467) (Submitting with "after storing, return here to create another one" and submitting another one creates it as a "fake" split) reported by @ThibaultNocchi
+- [Issue 13469](https://github.com/firefly-iii/firefly-iii/issues/13469) (Cloning from search results) reported by @PhilM44
+- [Issue 13470](https://github.com/firefly-iii/firefly-iii/issues/13470) (Subscriptions sum for (active subscription only) includes full value of yearly repeats) reported by @Petersoj
+
+### Added
+
+- You can hide charts on the dashboard.
+
+### Security
+
+- Accented security preference names were not filtered out, found by ZimamL
+
+
+## v6.7.20 - 2026-12-16
+
+<!-- summary: This release fixes some minor bugs in date selection. -->
+
+### Fixed
+
+- Fix duplicate action when using clone and edit buttons.
+- [Issue 13411](https://github.com/firefly-iii/firefly-iii/issues/13411) (Suggestions for input fields floating elsewhere on iPhone/iOS (new theme)) reported by @Azlond
+- [Issue 13455](https://github.com/firefly-iii/firefly-iii/issues/13455) (Date selection is broken due to preference case) reported by @edbingo
+
+## v6.7.19 - 2026-12-15
+
+<!-- summary: This release fixes some minor bugs. -->
+
+### Fixed
+
+- Redirect after edit should work on more pages (all)
+- [Issue 13442](https://github.com/firefly-iii/firefly-iii/issues/13442) (Several graph boxes are empty or contain spinning arrows) reported by @PAS-BC
+- [Issue 13445](https://github.com/firefly-iii/firefly-iii/issues/13445) (getDate issue since FFIII v6.7.18, can’t display any page properly) reported by @hylobates-agilis
+- [Issue 13448](https://github.com/firefly-iii/firefly-iii/issues/13448) (Primary currency amount is cleared on every recalculation when a transaction's foreign currency is the primary currency) reported by @okuyanf61
+
+## v6.7.18 - 2026-12-14
+
+<!-- summary: This release fixes some minor bugs, and credits the right people for the security issues they found. -->
+
+### Fixed
+
+- [Issue 13419](https://github.com/firefly-iii/firefly-iii/issues/13419) ("Left to spend" widget stopped subtracting foreign currency expenses in 6.7.16+) reported by @absdjfh
+- [Issue 13420](https://github.com/firefly-iii/firefly-iii/issues/13420) (Preferences with mixed-case names (e.g. frontpageAccounts) never persist on PostgreSQL) reported by @absamue
+- [Discussion 13422](https://github.com/orgs/firefly-iii/discussions/13422) (DATE ERROR in date range selector) started by @cody42
+- [Issue 13424](https://github.com/firefly-iii/firefly-iii/issues/13424) (Mass delete from a transaction page redirects to a 404) reported by @tommygood
+- [Issue 13434](https://github.com/firefly-iii/firefly-iii/issues/13434) (Transaction edit redirects to duplicated base path when Firefly III is installed in a subdirectory) reported by @lverissimo
+- [Issue 13437](https://github.com/firefly-iii/firefly-iii/issues/13437) (Return after updating clears form when combined with store as new transaction) reported by @FuckThisAlias
+- Fix some minor issues in accounts overview.
+- Date display improved.
+
+### Security
+
+- Fixed an issue reported by [AssistSec](https://assistsec.ai/) where the rule engine could inadvertently lead to system access (yes really).
+- Fixed issues in user registration and validation, found by AWS Security.
+
+### API
+
+- Autocomplete endpoints now use user groups, ready for future migrations.
+
 ## v6.7.17 - 2026-12-11
 
 <!-- summary: This release some security issues, and will be one of the last to support PHP 8.5 -->
@@ -19,9 +156,9 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 - [Issue 13329](https://github.com/firefly-iii/firefly-iii/issues/13329) (Left to spend calculation is wrong for annual budgets) reported by @DireMunchkin
 - [Issue 13361](https://github.com/firefly-iii/firefly-iii/issues/13361) (Route \[debug\] not defined, so login page does not load) reported by @davidpgomez
 - [Issue 13363](https://github.com/firefly-iii/firefly-iii/issues/13363) (Missing localizations in transaction link edit form) reported by @pvieira84
-- [Discussion 13998](https://github.com/orgs/firefly-iii/discussions/13998) () started by @
-- [Discussion 13999](https://github.com/orgs/firefly-iii/discussions/13999) () started by @
 - [Issue 13402](https://github.com/firefly-iii/firefly-iii/issues/13402) (Firefly III 6.7.17 - 500 Internal Server Error : Firefly III broke. The error is:  Registration is currently not available) reported by @pinalgirkar
+- [Issue 13398](https://github.com/firefly-iii/firefly-iii/issues/13398) (Non-active subscriptions are not displayed in the new view) reported by @absdjfh
+- [Issue 13399](https://github.com/firefly-iii/firefly-iii/issues/13399) (Remote User Guard Auth broken) reported by @edbingo
 - Warn about missing authentication in the logs.
 - Fixed missing cells in default financial report.
 - Edit button is only visible on hover in the account list.

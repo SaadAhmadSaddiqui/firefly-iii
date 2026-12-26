@@ -32,7 +32,6 @@ use FireflyIII\Exceptions\FireflyException;
 use FireflyIII\Helpers\Collector\GroupCollectorInterface;
 use FireflyIII\Http\Middleware\Installer;
 use FireflyIII\Repositories\Account\AccountRepositoryInterface;
-use FireflyIII\Repositories\Bill\BillRepositoryInterface;
 use FireflyIII\Support\Facades\Preferences;
 use FireflyIII\User;
 use Illuminate\Http\JsonResponse;
@@ -115,7 +114,7 @@ final class HomeController extends Controller
         $request->session()->put('end', $end);
         //        Log::debug(sprintf('Set end to %s', $end->format('Y-m-d H:i:s')));
         if ('true' === $request->input('redirect')) {
-            return redirect(route('index').$this->requestFrom);
+            return redirect(route('index').$this->postFrom);
         }
 
         return response()->json(['ok' => 'ok']);
@@ -147,10 +146,7 @@ final class HomeController extends Controller
         $subTitle       = (string) trans('firefly.welcome_back');
         $subTitleIcon   = 'bi-piggy-bank';
         $transactions   = [];
-        $frontpage      = Preferences::getFresh(
-            'frontpageAccounts',
-            $repository->getAccountsByTypeForGroup([AccountTypeEnum::ASSET->value])->pluck('id')->toArray()
-        );
+        $frontpage      = Preferences::getFresh('frontpageAccounts', $repository->groupGetAccountsByType([AccountTypeEnum::ASSET->value])->pluck('id')->toArray());
         $frontpageArray = $frontpage->data;
         if (!is_array($frontpageArray)) {
             $frontpageArray = [];
@@ -167,9 +163,6 @@ final class HomeController extends Controller
 
         Log::debug('Frontpage accounts are ', $frontpageArray);
 
-        /** @var BillRepositoryInterface $billRepository */
-        $billRepository = app(BillRepositoryInterface::class);
-        $billCount      = $billRepository->getBills()->count();
         // collect groups for each transaction.
         foreach ($accounts as $account) {
             /** @var GroupCollectorInterface $collector */
@@ -188,7 +181,6 @@ final class HomeController extends Controller
             'subTitleIcon' => $subTitleIcon,
             'subTitle'     => $subTitle,
             'transactions' => $transactions,
-            'billCount'    => $billCount,
             'start'        => $start,
             'end'          => $end,
             'today'        => $today,

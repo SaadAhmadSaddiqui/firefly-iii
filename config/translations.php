@@ -31,6 +31,8 @@ return [
                 'month_and_day_fns',
                 'does_not_exist', // on purpose
                 'date_time_fns_short',
+                'month_fns',
+                'quarter_fns',
             ],
             'form'       => [
                 'title',
@@ -62,6 +64,15 @@ return [
                 'bad_type_destination',
             ],
             'firefly'    => [
+                // empty page block
+                'no_subscriptions_title_default',
+                'no_subscriptions_intro_default',
+                'no_subscriptions_imperative_default',
+                'no_subscriptions_create_default',
+                'default_group_title_name',
+                'left_to_pay_active_bills',
+                'no_transactions_account',
+
 
                 // repeat frequencies:
                 'repeat_freq_yearly',
@@ -195,6 +206,7 @@ return [
                 'interest_calc_half-year',
                 'interest_calc_quarterly',
                 'spent',
+                'earned',
                 'budgeted',
                 'administration_owner',
                 'administration_you',

@@ -41,6 +41,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\Str;
 
 use function Safe\ini_get;
 use function Safe\parse_url;
@@ -68,7 +69,8 @@ abstract class Controller extends BaseController
     protected string $monthFormat;
     protected string $redirectUrl    = '/';
     protected string $from           = '/';
-    protected string $requestFrom    = '/';
+    protected string $requestFrom    = '/'; // takes whatever is in the GET or POST parameter as "from"
+    protected string $postFrom       = '/'; // takes whatever is in the POST parameter as "from"
 
     /**
      * Controller constructor.
@@ -90,22 +92,20 @@ abstract class Controller extends BaseController
         View::share('DEMO_PASSWORD', config('firefly.demo_password'));
         View::share('FF_VERSION', config('firefly.version'));
         View::share('FF_BUILD_TIME', config('firefly.build_time'));
-        $this->from        = $this->getFromUrl();
-        $this->requestFrom = $this->getRequestFromUrl();
+        $this->from        = $this->generateReturnUrl();
+        $this->requestFrom = $this->generateReturnUrlFromRequest();
+        $this->postFrom    = $this->generateReturnUrlFromPost();
         View::share('FF3_FROM', $this->from);
         // this breaks when running < PHP 8.5 and is totally intentional.
         $input             = ' James is cool';
         $output            = $input
-            |> trim(...)
-            |> (fn (string $string) => str_replace(' ', '-', $string))
-            |> (fn (string $string) => str_replace(['.', '/', '…'], '', $string))
-            |> strtolower(...);
+          |> trim(...)
+          |> (fn (string $string) => str_replace(' ', '-', $string))
+          |> (fn (string $string) => str_replace(['.', '/', '…'], '', $string))
+          |> strtolower(...);
 
         // is webhooks enabled?
-        View::share(
-            'featuringWebhooks',
-            true === config('firefly.feature_flags.webhooks') && true === AppConfiguration::get('allow_webhooks', config('firefly.allow_webhooks'))->data
-        );
+        View::share('featuringWebhooks', true === config('firefly.feature_flags.webhooks') && true === AppConfiguration::get('allow_webhooks', config('firefly.allow_webhooks'))->data);
         // is currency exchange enabled?
         View::share('featuringCer', true === AppConfiguration::get('enable_exchange_rates', config('cer.enabled'))->data);
 
@@ -180,10 +180,13 @@ abstract class Controller extends BaseController
         });
     }
 
-    private function getFromUrl(): string
+    private function generateReturnUrl(): string
     {
         $current   = parse_url(URL::full());
         $from      = '/';
+        if (!Str::isUrl(URL::full())) {
+            return $from;
+        }
         if (array_key_exists('path', $current)) {
             $from = $current['path'];
         }
@@ -206,7 +209,22 @@ abstract class Controller extends BaseController
         return $from;
     }
 
-    private function getRequestFromUrl(): string
+    private function generateReturnUrlFromPost(): string
+    {
+        $from      = (string) request()->post('_from');
+        if ('' === $from) {
+            return '/';
+        }
+        // validate query, and give error if invalid.
+        $validator = validator(['_from' => $from], ['nullable', 'max:255', new IsValidOriginUrl()]);
+        if ($validator->fails()) {
+            throw new FireflyException(trans('validation.bad_url_parts'));
+        }
+
+        return $from;
+    }
+
+    private function generateReturnUrlFromRequest(): string
     {
         $from      = (string) request()->input('_from');
         if ('' === $from) {

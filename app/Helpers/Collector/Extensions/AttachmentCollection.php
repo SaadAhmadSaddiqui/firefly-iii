@@ -50,9 +50,7 @@ trait AttachmentCollection
             foreach ($object['transactions'] as $transaction) {
                 /** @var array $attachment */
                 foreach ($transaction['attachments'] as $attachment) {
-                    $result
-                        = str_contains(strtolower((string) $attachment['filename']), strtolower($name))
-                        || str_contains(strtolower((string) $attachment['title']), strtolower($name));
+                    $result = str_contains(strtolower((string) $attachment['filename']), strtolower($name)) || str_contains(strtolower((string) $attachment['title']), strtolower($name));
                     if ($result) {
                         return true;
                     }
@@ -83,9 +81,7 @@ trait AttachmentCollection
             foreach ($object['transactions'] as $transaction) {
                 /** @var array $attachment */
                 foreach ($transaction['attachments'] as $attachment) {
-                    $result
-                        = !str_contains(strtolower((string) $attachment['filename']), strtolower($name))
-                        && !str_contains(strtolower((string) $attachment['title']), strtolower($name));
+                    $result = !str_contains(strtolower((string) $attachment['filename']), strtolower($name)) && !str_contains(strtolower((string) $attachment['title']), strtolower($name));
                     if ($result) {
                         return true;
                     }
@@ -116,9 +112,7 @@ trait AttachmentCollection
             foreach ($object['transactions'] as $transaction) {
                 /** @var array $attachment */
                 foreach ($transaction['attachments'] as $attachment) {
-                    $result
-                        = !str_ends_with(strtolower((string) $attachment['filename']), strtolower($name))
-                        && !str_ends_with(strtolower((string) $attachment['title']), strtolower($name));
+                    $result = !str_ends_with(strtolower((string) $attachment['filename']), strtolower($name)) && !str_ends_with(strtolower((string) $attachment['title']), strtolower($name));
                     if ($result) {
                         return true;
                     }
@@ -149,9 +143,7 @@ trait AttachmentCollection
             foreach ($object['transactions'] as $transaction) {
                 /** @var array $attachment */
                 foreach ($transaction['attachments'] as $attachment) {
-                    $result
-                        = !str_starts_with(strtolower((string) $attachment['filename']), strtolower($name))
-                        && !str_starts_with(strtolower((string) $attachment['title']), strtolower($name));
+                    $result = !str_starts_with(strtolower((string) $attachment['filename']), strtolower($name)) && !str_starts_with(strtolower((string) $attachment['title']), strtolower($name));
                     if ($result) {
                         return true;
                     }
@@ -174,9 +166,7 @@ trait AttachmentCollection
             foreach ($object['transactions'] as $transaction) {
                 /** @var array $attachment */
                 foreach ($transaction['attachments'] as $attachment) {
-                    $result
-                        = str_ends_with(strtolower((string) $attachment['filename']), strtolower($name))
-                        || str_ends_with(strtolower((string) $attachment['title']), strtolower($name));
+                    $result = str_ends_with(strtolower((string) $attachment['filename']), strtolower($name)) || str_ends_with(strtolower((string) $attachment['title']), strtolower($name));
                     if ($result) {
                         return true;
                     }
@@ -245,9 +235,7 @@ trait AttachmentCollection
             foreach ($object['transactions'] as $transaction) {
                 /** @var array $attachment */
                 foreach ($transaction['attachments'] as $attachment) {
-                    $result
-                        = str_starts_with(strtolower((string) $attachment['filename']), strtolower($name))
-                        || str_starts_with(strtolower((string) $attachment['title']), strtolower($name));
+                    $result = str_starts_with(strtolower((string) $attachment['filename']), strtolower($name)) || str_starts_with(strtolower((string) $attachment['title']), strtolower($name));
                     if ($result) {
                         return true;
                     }
@@ -481,16 +469,18 @@ trait AttachmentCollection
     public function hasNoAttachments(): GroupCollectorInterface
     {
         Log::debug('Add filter on no attachments.');
-        $this->joinAttachmentTables();
 
-        $this->query->where(static function (EloquentBuilder $q1): void {
-            $q1->whereNull('attachments.attachable_id')->orWhere(static function (EloquentBuilder $q2): void {
-                $q2->whereNotNull('attachments.attachable_id')->whereNotNull('attachments.deleted_at');
+        $list = Attachment::query()
+            ->leftJoin('transaction_journals', 'attachments.attachable_id', '=', 'transaction_journals.id')
+            ->where('attachments.attachable_type', TransactionJournal::class)
+            ->whereNull('attachments.deleted_at')
+            ->where('transaction_journals.user_id', $this->user->id)
+            ->get(['attachments.attachable_id'])
+            ->pluck('attachable_id')
+            ->toArray()
+        ;
 
-                // id is not null
-                // deleted at is not null.
-            });
-        });
+        $this->query->whereNotIn('transaction_journals.id', $list);
 
         return $this;
     }

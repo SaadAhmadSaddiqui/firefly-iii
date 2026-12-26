@@ -245,12 +245,7 @@ final class Navigation
 
             // add sanity check.
             if ($currentEnd->lt($end)) {
-                throw new FireflyException(sprintf(
-                    '[a] endOfPeriod(%s, %s) failed, because it resulted in %s.',
-                    $end->toW3cString(),
-                    $repeatFreq,
-                    $currentEnd->toW3cString()
-                ));
+                throw new FireflyException(sprintf('[a] endOfPeriod(%s, %s) failed, because it resulted in %s.', $end->toW3cString(), $repeatFreq, $currentEnd->toW3cString()));
             }
 
             return $currentEnd;
@@ -261,12 +256,7 @@ final class Navigation
                 $res = $today->endOfDay()->milli(0);
                 // add sanity check.
                 if ($res->lt($end)) {
-                    throw new FireflyException(sprintf(
-                        '[b] endOfPeriod(%s, %s) failed, because it resulted in %s.',
-                        $end->toW3cString(),
-                        $repeatFreq,
-                        $res->toW3cString()
-                    ));
+                    throw new FireflyException(sprintf('[b] endOfPeriod(%s, %s) failed, because it resulted in %s.', $end->toW3cString(), $repeatFreq, $res->toW3cString()));
                 }
 
                 return $res;
@@ -274,12 +264,7 @@ final class Navigation
 
             // add sanity check.
             if ($currentEnd->lt($end)) {
-                throw new FireflyException(sprintf(
-                    '[c] endOfPeriod(%s, %s) failed, because it resulted in %s.',
-                    $end->toW3cString(),
-                    $repeatFreq,
-                    $currentEnd->toW3cString()
-                ));
+                throw new FireflyException(sprintf('[c] endOfPeriod(%s, %s) failed, because it resulted in %s.', $end->toW3cString(), $repeatFreq, $currentEnd->toW3cString()));
             }
 
             return $end->endOfMonth();
@@ -293,7 +278,7 @@ final class Navigation
             'MTD'     => $currentEnd->startOfMonth()->startOfDay(),
             'QTD'     => $currentEnd->firstOfQuarter()->startOfDay(),
             'YTD'     => $currentEnd->startOfYear()->startOfDay(),
-            default   => null
+            default   => null,
         };
         if (null !== $result) {
             // add sanity check.
@@ -315,12 +300,7 @@ final class Navigation
                         break;
                 }
                 if ($currentEnd->lt($end)) {
-                    throw new FireflyException(sprintf(
-                        '[d] endOfPeriod(%s, %s) failed, because it resulted in %s.',
-                        $end->toW3cString(),
-                        $repeatFreq,
-                        $currentEnd->toW3cString()
-                    ));
+                    throw new FireflyException(sprintf('[d] endOfPeriod(%s, %s) failed, because it resulted in %s.', $end->toW3cString(), $repeatFreq, $currentEnd->toW3cString()));
                 }
             }
 
@@ -333,12 +313,7 @@ final class Navigation
 
             // add sanity check.
             if ($currentEnd->lt($end)) {
-                throw new FireflyException(sprintf(
-                    '[e] endOfPeriod(%s, %s) failed, because it resulted in %s.',
-                    $end->toW3cString(),
-                    $repeatFreq,
-                    $currentEnd->toW3cString()
-                ));
+                throw new FireflyException(sprintf('[e] endOfPeriod(%s, %s) failed, because it resulted in %s.', $end->toW3cString(), $repeatFreq, $currentEnd->toW3cString()));
             }
 
             return $end;
@@ -355,12 +330,7 @@ final class Navigation
 
             // add sanity check.
             if ($currentEnd->lt($end)) {
-                throw new FireflyException(sprintf(
-                    '[f] endOfPeriod(%s, %s) failed, because it resulted in %s.',
-                    $end->toW3cString(),
-                    $repeatFreq,
-                    $currentEnd->toW3cString()
-                ));
+                throw new FireflyException(sprintf('[f] endOfPeriod(%s, %s) failed, because it resulted in %s.', $end->toW3cString(), $repeatFreq, $currentEnd->toW3cString()));
             }
 
             return $currentEnd;
@@ -374,12 +344,7 @@ final class Navigation
 
         // add sanity check.
         if ($currentEnd->lt($end)) {
-            throw new FireflyException(sprintf(
-                '[g] endOfPeriod(%s, %s) failed, because it resulted in %s.',
-                $end->toW3cString(),
-                $repeatFreq,
-                $currentEnd->toW3cString()
-            ));
+            throw new FireflyException(sprintf('[g] endOfPeriod(%s, %s) failed, because it resulted in %s.', $end->toW3cString(), $repeatFreq, $currentEnd->toW3cString()));
         }
 
         return $currentEnd;
@@ -438,7 +403,7 @@ final class Navigation
             'last30', 'MTD'  => '1M',
             'last90', 'QTD'  => '3M',
             'last365', 'YTD' => '1Y',
-            default          => $range
+            default          => $range,
         };
     }
 
@@ -539,6 +504,38 @@ final class Navigation
         throw new FireflyException(sprintf('No date formats for frequency "%s"!', $repeatFrequency));
     }
 
+    public function periodTitleByRange(Carbon $start, Carbon $end): string
+    {
+        $isFullMonth  = 1 === $start->day && $end->day === $end->copy()->endOfMonth()->day;
+        $isFullYear   = $start->isSameYear($end) && $start->isSameDay($start->copy()->startOfYear()) && $end->isSameDay($end->copy()->endOfYear());
+        $isFirstHalf  = $start->isSameYear($end) && 1 === $start->month && 6 === $end->month && $start->isSameDay($start->copy()->startOfYear()) && $end->isSameDay($end->copy()->endOfMonth());
+        $isSecondHalf = $start->isSameYear($end) && 7 === $start->month && 12 === $end->month && $start->isSameDay($start->copy()->startOfMonth()) && $end->isSameDay($end->copy()->endOfYear());
+
+        $isQ1         = $start->isSameYear($end) && 1 === $start->month && 1 === $start->dayOfMonth && 3 === $end->month && 31 === $end->dayOfMonth;
+        $isQ2         = $start->isSameYear($end) && 4 === $start->month && 1 === $start->dayOfMonth && 6 === $end->month && 30 === $end->dayOfMonth;
+        $isQ3         = $start->isSameYear($end) && 7 === $start->month && 1 === $start->dayOfMonth && 9 === $end->month && 30 === $end->dayOfMonth;
+        $isQ4         = $start->isSameYear($end) && 10 === $start->month && 1 === $start->dayOfMonth && 12 === $end->month && 31 === $end->dayOfMonth;
+
+        if ($isFullYear) {
+            return $start->isoFormat(trans('config.year_js'));
+        }
+        if ($isFirstHalf) {
+            return sprintf('H1 %s', $start->isoFormat(trans('config.year_js')));
+        }
+        if ($isSecondHalf) {
+            return sprintf('H2 %s', $start->isoFormat(trans('config.year_js')));
+        }
+        if ($isQ1 || $isQ2 || $isQ3 || $isQ4) {
+            return $start->isoFormat(trans('config.half_year_js'));
+        }
+        if ($isFullMonth) {
+            return $start->isoFormat(trans('config.month_js'));
+        }
+
+        // return date range by default:
+        return sprintf('%s - %s', $start->isoFormat(trans('config.month_and_day_moment_js')), $end->isoFormat(trans('config.month_and_day_moment_js')));
+    }
+
     /**
      * If the date difference between start and end is less than a month, method returns "Y-m-d". If the difference is
      * less than a year, method returns "Y-m". If the date difference is larger, method returns "Y".
@@ -572,7 +569,7 @@ final class Navigation
             '1W'       => '\WW,Y',
             '1M'       => 'Y-m',
             '3M', '6M' => '\QQ,Y',
-            '1Y'       => 'Y'
+            '1Y'       => 'Y',
         };
     }
 
@@ -707,7 +704,7 @@ final class Navigation
             'MTD'     => $date->startOfMonth()->startOfDay(),
             'QTD'     => $date->firstOfQuarter()->startOfDay(),
             'YTD'     => $date->startOfYear()->startOfDay(),
-            default   => null
+            default   => null,
         };
         if (null !== $result) {
             //            Log::debug(sprintf('Result is "%s"', $date->toIso8601String()));

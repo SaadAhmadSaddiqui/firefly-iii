@@ -79,7 +79,7 @@ final class UserController extends Controller
 
         $subTitle = (string) trans('firefly.delete_user', ['email' => $user->email]);
 
-        return view('settings.users.delete', ['user' => $user, 'subTitle' => $subTitle]);
+        return view('settings.users.delete', ['user' => $user, 'subTitle' => $subTitle, 'from' => $this->requestFrom]);
     }
 
     public function deleteInvite(InvitedUser $invitedUser): JsonResponse
@@ -111,7 +111,7 @@ final class UserController extends Controller
         $this->repository->destroy($user);
         session()->flash('success', (string) trans('firefly.user_deleted'));
 
-        return redirect(route('settings.users'));
+        return redirect(route('index').$this->postFrom);
     }
 
     /**
@@ -125,11 +125,6 @@ final class UserController extends Controller
         if ($this->externalIdentity) {
             $canEditDetails = false;
         }
-        // put previous url in session if not redirect from store (not "return_to_edit").
-        if (true !== session('users.edit.fromUpdate')) {
-            $this->rememberPreviousUrl('users.edit.url');
-        }
-        session()->forget('users.edit.fromUpdate');
 
         $subTitle       = (string) trans('firefly.edit_user', ['email' => $user->email]);
         $subTitleIcon   = 'bi-person';
@@ -150,6 +145,7 @@ final class UserController extends Controller
             'codes'          => $codes,
             'currentUser'    => $currentUser,
             'isAdmin'        => $isAdmin,
+            'from'           => $this->requestFrom,
         ]);
     }
 
@@ -173,7 +169,6 @@ final class UserController extends Controller
             // also registration enabled.
             $allowInvites = true;
         }
-
         $invitedUsers   = $this->repository->getInvitedUsers();
 
         // add meta stuff.
@@ -194,6 +189,13 @@ final class UserController extends Controller
     public function invite(InviteUserFormRequest $request): RedirectResponse
     {
         $address = (string) $request->input('invited_user');
+        $user    = $this->repository->findByEmail($address);
+        if (null !== $user && $user->email === $address) {
+            session()->flash('error', trans('firefly.cannot_invite_user', ['address' => $address]));
+
+            return redirect(route('settings.users'));
+        }
+
         $invitee = $this->repository->inviteUser(auth()->user(), $address);
         session()->flash('info', trans('firefly.user_is_invited', ['address' => $address]));
 
@@ -234,7 +236,7 @@ final class UserController extends Controller
     public function update(UserFormRequest $request, User $user)
     {
         Log::debug('Actually here');
-        $data     = $request->getUserData();
+        $data = $request->getUserData();
 
         // var_dump($data);
 
@@ -255,14 +257,11 @@ final class UserController extends Controller
 
         session()->flash('success', (string) trans('firefly.updated_user', ['email' => $user->email]));
         Preferences::mark();
-        $redirect = redirect($this->getPreviousUrl('users.edit.url'));
         if (1 === (int) $request->input('return_to_edit')) {
-            session()->put('users.edit.fromUpdate', true);
-
-            $redirect = redirect(route('settings.users.edit', [$user->id]))->withInput(['return_to_edit' => 1]);
+            return redirect(route('settings.users.edit', [$user->id]))->withInput(['return_to_edit' => 1]);
         }
 
         // redirect to previous URL.
-        return $redirect;
+        return redirect(route('index').$this->postFrom);
     }
 }

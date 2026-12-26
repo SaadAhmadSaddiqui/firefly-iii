@@ -187,15 +187,11 @@ final class IndexController extends Controller
             // spent in period:
             $spentArr             = $this->opsRepository->sumExpenses($entry->start_date, $entry->end_date, null, null, $entry->transactionCurrency);
             $array['spent']       = $spentArr[$entry->transaction_currency_id]['sum'] ?? '0';
-            $array['pc_spent']    = $this->convertToPrimary && $entry->transaction_currency_id !== $this->primaryCurrency->id
-                ? $converter->convert($entry->transactionCurrency, $this->primaryCurrency, $entry->start_date, $array['spent'])
-                : null;
+            $array['pc_spent']    = $this->convertToPrimary && $entry->transaction_currency_id !== $this->primaryCurrency->id ? $converter->convert($entry->transactionCurrency, $this->primaryCurrency, $entry->start_date, $array['spent']) : null;
             // budgeted in period:
             $budgeted             = $this->blRepository->budgeted($entry->start_date, $entry->end_date, $entry->transactionCurrency);
             $array['budgeted']    = $budgeted;
-            $array['pc_budgeted'] = $this->convertToPrimary && $entry->transaction_currency_id !== $this->primaryCurrency->id
-                ? $converter->convert($entry->transactionCurrency, $this->primaryCurrency, $entry->start_date, $budgeted)
-                : null;
+            $array['pc_budgeted'] = $this->convertToPrimary && $entry->transaction_currency_id !== $this->primaryCurrency->id ? $converter->convert($entry->transactionCurrency, $this->primaryCurrency, $entry->start_date, $budgeted) : null;
             // this time, because of complex sums, use the currency converter.
 
             $availableBudgets[]   = $array;
@@ -257,29 +253,27 @@ final class IndexController extends Controller
                     'active_days_passed'      => $activeDaysPassed,
                     'active_days_left'        => $activeDaysLeft,
                 ];
-                $spentInLimits[$currency->id] = array_key_exists($currency->id, $spentInLimits)
-                    ? bcadd($spentInLimits[$currency->id], $spentAmount)
-                    : $spentAmount;
+                $spentInLimits[$currency->id] = array_key_exists($currency->id, $spentInLimits) ? bcadd($spentInLimits[$currency->id], $spentAmount) : $spentAmount;
                 Log::debug(sprintf('The amount budgeted for budget limit #%d is %s %s', $limit->id, $currency->code, $amount));
                 Log::debug(sprintf('spentInLimits[%s] is now %s', $currency->code, $spentInLimits[$currency->id]));
             }
             // #10463
             Log::debug('Looping currencies');
+            $all                  = $this->opsRepository->sumExpenses($start, $end, null, collect([$budget]));
 
             /** @var TransactionCurrency $currency */
             foreach ($currencies as $currency) {
                 $spentInLimits[$currency->id] = array_key_exists($currency->id, $spentInLimits) ? $spentInLimits[$currency->id] : '0';
-                $spentArr                     = $this->opsRepository->sumExpenses($start, $end, null, new Collection()->push($budget), $currency);
                 $allocation                   = $this->piggyBankAllocation($budget, $start, $end, $currency->id);
                 if (0 !== bccomp($allocation, '0')) { // fork: piggy bank contributions count as spending
-                    $spentArr[$currency->id]['sum'] = bcadd($spentArr[$currency->id]['sum'] ?? '0', $allocation);
+                    $all[$currency->id]['sum'] = bcadd($all[$currency->id]['sum'] ?? '0', $allocation);
                 }
 
                 Log::debug(sprintf('Working on currency %s, spentInLimits is %s', $currency->code, $spentInLimits[$currency->id]));
 
-                if (array_key_exists($currency->id, $spentArr) && array_key_exists('sum', $spentArr[$currency->id])) {
-                    $array['spent'][$currency->id]['spent']                   = $spentArr[$currency->id]['sum'];
-                    $array['spent'][$currency->id]['spent_outside']           = Steam::negative(bcsub($spentInLimits[$currency->id], $spentArr[$currency->id]['sum']));
+                if (array_key_exists($currency->id, $all) && array_key_exists('sum', $all[$currency->id])) {
+                    $array['spent'][$currency->id]['spent']                   = $all[$currency->id]['sum'];
+                    $array['spent'][$currency->id]['spent_outside']           = Steam::negative(bcsub($spentInLimits[$currency->id], $all[$currency->id]['sum']));
                     $array['spent'][$currency->id]['currency_id']             = $currency->id;
                     $array['spent'][$currency->id]['currency_symbol']         = $currency->symbol;
                     $array['spent'][$currency->id]['currency_decimal_places'] = $currency->decimal_places;

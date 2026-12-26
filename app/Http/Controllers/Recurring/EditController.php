@@ -114,12 +114,6 @@ final class EditController extends Controller
             $currentRepType = sprintf('%s,%s', $currentRepType, $repetition->repetition_moment);
         }
 
-        // put previous url in session if not redirect from store (not "return_to_edit").
-        if (true !== session('recurrences.edit.fromUpdate')) {
-            $this->rememberPreviousUrl('recurrences.edit.url');
-        }
-        $request->session()->forget('recurrences.edit.fromUpdate');
-
         $repetitionEnd                      = 'forever';
         $repetitionEnds                     = [
             'forever'    => (string) trans('firefly.repeat_forever'),
@@ -157,10 +151,7 @@ final class EditController extends Controller
         $array['transactions'][0]['tags']   = $tags;
         $array['transactions'][0]['amount'] = round((float) $array['transactions'][0]['amount'], $array['transactions'][0]['currency_decimal_places']);
         if (null !== $array['transactions'][0]['foreign_amount'] && '' !== $array['transactions'][0]['foreign_amount']) {
-            $array['transactions'][0]['foreign_amount'] = round(
-                (float) $array['transactions'][0]['foreign_amount'],
-                $array['transactions'][0]['foreign_currency_decimal_places'] ?? 2
-            );
+            $array['transactions'][0]['foreign_amount'] = round((float) $array['transactions'][0]['foreign_amount'], $array['transactions'][0]['foreign_currency_decimal_places'] ?? 2);
         }
 
         return view('recurring.edit', [
@@ -173,6 +164,7 @@ final class EditController extends Controller
             'currentRepType'   => $currentRepType,
             'repetitionEnd'    => $repetitionEnd,
             'repetitionEnds'   => $repetitionEnds,
+            'from'             => $this->requestFrom,
         ]);
     }
 
@@ -205,15 +197,10 @@ final class EditController extends Controller
             $request->session()->flash('info', $this->attachments->getMessages()->get('attachments'));
         }
         Preferences::mark();
-        $redirect   = redirect($this->getPreviousUrl('recurrences.edit.url'));
         if (1 === (int) $request->input('return_to_edit')) {
-            // set value so edit routine will not overwrite URL:
-            $request->session()->put('recurrences.edit.fromUpdate', true);
-
-            $redirect = redirect(route('recurring.edit', [$recurrence->id]))->withInput(['return_to_edit' => 1]);
+            return redirect(route('recurring.edit', [$recurrence->id]))->withInput(['return_to_edit' => 1]);
         }
 
-        // redirect to previous URL.
-        return $redirect;
+        return redirect(route('index').$this->postFrom);
     }
 }

@@ -42,6 +42,8 @@ interface PeriodStatisticRepositoryInterface
 
     public function deleteStatisticsForModel(Model $model, Carbon $date): void;
 
+    public function deleteStatisticsForMoment(Carbon $date): void;
+
     public function deleteStatisticsForPrefix(string $prefix, Collection $dates): void;
 
     public function deleteStatisticsForType(string $class, Collection $objects, Collection $dates): void;
@@ -50,15 +52,7 @@ interface PeriodStatisticRepositoryInterface
 
     public function findPeriodStatistics(Model $model, Carbon $start, Carbon $end, array $types): Collection;
 
-    public function savePrefixedStatistic(
-        string $prefix,
-        int $currencyId,
-        Carbon $start,
-        Carbon $end,
-        string $type,
-        int $count,
-        string $amount
-    ): PeriodStatistic;
+    public function savePrefixedStatistic(string $prefix, int $currencyId, Carbon $start, Carbon $end, string $type, int $count, string $amount): PeriodStatistic;
 
     public function saveStatistic(Model $model, int $currencyId, Carbon $start, Carbon $end, string $type, int $count, string $amount): PeriodStatistic;
 }

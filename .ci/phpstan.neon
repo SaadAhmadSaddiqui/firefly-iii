@@ -11,7 +11,7 @@ parameters:
     noParameterWithNullableTypeDeclaration:
       enabled: false
     noCompact:
-      enabled: false
+      enabled: true
     noSwitch:
       enabled: false
     noNullableReturnTypeDeclaration:
@@ -23,7 +23,11 @@ parameters:
     noNamedArgument:
       enabled: false
     noParameterWithContainerTypeDeclaration:
-      enabled: true
+      enabled: false
+    noTernary:
+      enabled: false
+    privateInFinalClass:
+      enabled: false
   paths:
     - ../app
     - ../database

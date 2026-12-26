@@ -1,6 +1,5 @@
 @extends('layout.v3.session')
 @section('content')
-
     <div class="row" x-data="index">
         <template x-if="true === loadingPage">
             <div class="col-lg-12 text-center">
@@ -16,6 +15,7 @@
                 <x-empty-page :route="route('subscriptions.create')" type="subscriptions" object-type="default" />
             </div>
         </template>
+        <template x-if="false === loadingPage && 0 !== count">
         <template x-for="(data, tableId) in groupedObjects" :key="tableId">
             <div class="col-lg-12 col-md-12 col-sm-12 data-holder mb-2">
                 <div class="card subscriptions-card" :id="'subscription-index-' + tableId" :data-group="tableId">
@@ -31,7 +31,7 @@
                             </div>
                             <div class="col text-end" role="group">
                                 <div class="btn-group" role="group">
-                                    <a href="{{ route('subscriptions.create') . '?_from=' . urlencode($FF3_FROM) }}" class="btn btn-sm btn-outline-success">
+                                    <a :href="'{{ route('subscriptions.create') . '?_from=' . urlencode($FF3_FROM) }}&amp;object_group_id=' + data.object_group_id" class="btn btn-sm btn-outline-success">
                                         <span class="bi bi-plus-circle"></span> {{ __('firefly.create_new_subscription') }}
                                     </a>
                                 </div>
@@ -53,7 +53,7 @@
                                 </tr>
                             </template>
                             <tr>
-                                <th data-sort-column="order" data-edit-column="name" class="w-5"><span class="title">&nbsp;</span></th>
+                                <th data-sort-column="order" class="w-5"><span class="title">&nbsp;</span></th>
                                 <th data-sort-column="name" data-filter-column="name" class="w-40"><span class="title">{{ trans('list.name') }}</span></th>
                                 <th class="w-20 d-xl-table-cell d-none"  {{-- hide on LG and smaller --}}>{{ __('list.linked_to_rules') }}</span></th>
                                 <th data-sort-column="amount" class="w-5 text-end"><span class="title">{{ trans('list.matchingAmount') }}</span></th>
@@ -65,7 +65,7 @@
                             </thead>
                             <tbody>
                             <template x-for="subscription in data.items" :key="subscription.id">
-                                <tr :data-id="subscription.id">
+                                <tr>
                                     <td>
                                         <template x-if="'asc' === sortableTable.sortDirections[tableId] && 'order' === sortableTable.sortColumns[tableId] && groupedObjects[tableId].items.length > 1">
                                             <span class="btn btn-outline-secondary btn-sm bi bi-list object-handle"></span>
@@ -228,30 +228,19 @@
                         <template x-if="sortableTable.totalPages.main > 1">
                             <x-elements.alpine.page-navigation sort-identifier="main"/>
                         </template>
-                        <x-elements.card-footer-with-menu
-                            :route="route('subscriptions.create') . '?_from=' . urlencode($FF3_FROM)"
-                            :linkTitle="__('firefly.create_new_subscription')"/>
+                        <div class="card-footer">
+                            <div class="col text-end">
+                                <a :href="'{{ route('subscriptions.create') . '?_from=' . urlencode($FF3_FROM) }}&amp;object_group_id=' + data.object_group_id" class="btn btn-sm btn-outline-success">
+                                    <span class="bi bi-plus-circle"></span> {{ __('firefly.create_new_subscription') }}
+                                </a>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </template>
-
+        </template>
     </div>
-
-
-
-
-{{--
-    @if(0 === $total)
-        @php
-            $shownDemo = true
-        @endphp
-        <x-empty-page :route="route('subscriptions.create')" type="bills" object-type="default" />
-    @endif
-    @if($total > 0)
-        <x-lists.subscriptions :bills="$bills" :sums="$sums" :totals="$totals" :today="$today" />
-   @endif
-   --}}
 @endsection
 @section('scripts')
     @vite(['js/pages/subscriptions/index.js'])
